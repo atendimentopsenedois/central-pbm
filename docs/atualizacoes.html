@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Central PBM | Atualizacoes e integridade</title>
+  <script src="./config.js"></script>
+  <style>
+    :root{color-scheme:dark;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#0a141c;color:#e8f4f6}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#173340 0%,#0a141c 48%);min-height:100vh}
+    main{max-width:1180px;margin:auto;padding:26px 20px 54px}a{color:#9adba4;text-decoration:underline;text-underline-offset:3px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+    .brand{font-weight:800;letter-spacing:.04em}.brand span{color:#8bdea0}small,.muted{color:#adc0c9}
+    h1{font-size:clamp(1.45rem,3vw,2.1rem);letter-spacing:-.04em;margin:4px 0 10px}h2{font-size:1.12rem;margin:0 0 9px}
+    p{margin:4px 0 18px}.lead{max-width:760px;color:#bfcfd6}
+    .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    button,.nav-link{border:1px solid #406270;color:#ebfff6;border-radius:9px;background:#183038;padding:10px 14px;font:inherit;cursor:pointer;text-decoration:none}
+    button:hover,.nav-link:hover{background:#244750}button:focus-visible,a:focus-visible{outline:3px solid #a6df82;outline-offset:3px}
+    button:disabled{opacity:.5;cursor:wait}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}
+    .tile,.panel{background:#12242c;border:1px solid #2b4650;border-radius:14px;padding:19px;box-shadow:0 6px 20px #0001}
+    .tile .label{color:#b1c3cb;font-size:.83rem}.tile strong{font-size:1.15rem;line-height:1.25;overflow-wrap:anywhere;display:block;margin-top:9px}.tile span{font-size:.81rem;color:#acc1c8}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+    .panel{margin-bottom:14px}.panel>p{color:#b9ced3}.bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+    table{width:100%;border-collapse:collapse;font-size:.88rem}th{text-align:left;color:#adc1c8;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;padding:12px 10px;border-bottom:1px solid #42606b}
+    td{padding:13px 10px;border-bottom:1px solid #28414a;vertical-align:top;overflow-wrap:anywhere}tr:last-child td{border-bottom:0}
+    .table-wrap{overflow:auto;max-width:100%}.table-wrap table{min-width:680px}.source-label{font-weight:700}.note{color:#b5c9cf;font-size:.8rem}
+    .pill{display:inline-block;border:1px solid #536d78;padding:3px 8px;border-radius:100px;font-size:.78rem;white-space:nowrap;color:#c6d6dc;background:#18343e}
+    .pill.good{border-color:#456b4b;color:#b4eec5;background:#193b2c}.pill.bad{border-color:#945758;color:#ffced0;background:#45262c}.pill.warn{border-color:#846d40;color:#ffe3a4;background:#3b3122}
+    .alert{padding:12px 16px;border:1px solid #6c7049;background:#352f1c;border-radius:9px;color:#ffecb3;margin:16px 0}
+    .alert.error{border-color:#a35d65;background:#42252b;color:#ffd5d9}
+    .action-list{padding-left:20px}.action-list li{margin:9px 0;color:#cad8dd}
+    .status-line{margin:10px 0;color:#a7c4cc}.hint{font-size:.83rem;color:#b4c7ce}
+    @media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
+    @media(max-width:510px){.grid{grid-template-columns:1fr}.top{margin-bottom:18px}main{padding:18px 13px 35px}th,td{padding:10px 8px}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand"><span>◆</span> CENTRAL PBM <small>· Integridade e atualizacoes</small></div>
+    <div class="tools"><a class="nav-link" href="./">Voltar a Central</a><button id="refresh" type="button">Consultar status agora</button></div>
+  </header>
+  <h1>Situacao dos dados</h1>
+  <p class="lead">Acompanhe o que foi <strong>verificado</strong>, o que foi <strong>importado</strong> e quais fontes precisam de revisao. Esta pagina nao solicita autorizacoes de PBM nem altera o banco.</p>
+  <p id="state" class="status-line" role="status">Consultando a API...</p>
+  <div id="alert" class="alert" hidden></div>
+  <div class="grid" aria-label="Resumo do catalogo">
+    <div class="tile"><div class="label">Programas/plataformas</div><strong id="programs">—</strong><span>Registros no D1</span></div>
+    <div class="tile"><div class="label">Apresentacoes PBM</div><strong id="medicines">—</strong><span>Inclui registros historicos</span></div>
+    <div class="tile"><div class="label">Ultima verificacao do feed</div><strong id="checked">—</strong><span>Catalogo aprovado no GitHub</span></div>
+    <div class="tile"><div class="label">Ultima importacao aprovada</div><strong id="imported">—</strong><span>Nao confundir com verificacao</span></div>
+  </div>
+  <div class="layout">
+    <div>
+      <section class="panel">
+        <div class="bar"><h2>Fontes monitoradas</h2><span id="source-count" class="pill">—</span></div>
+        <p>Uma fonte alterada ou disponivel nao significa que o programa, o autorizador ou o desconto foi validado.</p>
+        <div class="table-wrap"><table><thead><tr><th>Fonte</th><th>Verificada em</th><th>Situacao</th><th>Ultima alteracao</th></tr></thead><tbody id="sources"><tr><td colspan="4">Carregando...</td></tr></tbody></table></div>
+      </section>
+    </div>
+    <aside>
+      <section class="panel">
+        <h2>Catalogo aprovado</h2>
+        <p id="feed-status">Aguardando consulta.</p>
+        <div><span class="muted">Revisao importada:</span> <strong id="feed-records">—</strong> registro(s)</div>
+        <div style="margin-top:8px"><span class="muted">Ultima alteracao:</span> <strong id="changed">—</strong></div>
+        <p id="feed-error" class="hint"></p>
+      </section>
+      <section class="panel">
+        <h2>Como atualizar hoje</h2>
+        <ol class="action-list">
+          <li>Confirme a alteracao na fonte do programa/autorizador.</li>
+          <li>Registre o produto e a evidência no <a href="https://github.com/atendimentopsenedois/central-pbm/blob/main/dados/pbm_aprovados.json" target="_blank" rel="noopener noreferrer">catalogo aprovado</a>.</li>
+          <li>Se o workflow manual estiver configurado, abra <a href="https://github.com/atendimentopsenedois/central-pbm/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a> e execute a sincronizacao.</li>
+          <li>Confirme a importacao aqui. Recarregar o navegador nao executa uma nova importacao.</li>
+        </ol>
+        <p class="hint">Na falta de rotina de importacao homologada, alteracoes de PBM exigem revisao humana. O Monitor cron nao e uma autorizacao transacional.</p>
+      </section>
+    </aside>
+  </div>
+  <footer class="hint">Dados publicados com procedencia, sem garantia de beneficio individual. Qualquer desconto ou elegibilidade devem ser confirmados no autorizador responsavel.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const API=String(window.PBM_API_BASE||'').trim().replace(/\/+$/,'');
+function dateBR(value){if(!value)return 'Nunca';const d=new Date(value);return Number.isNaN(d.getTime())?String(value):new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}).format(d);}
+function pill(text,kind){const s=document.createElement('span');s.className='pill'+(kind?' '+kind:'');s.textContent=text;return s;}
+function isBad(st){return ['erro','indisponivel','falha'].includes(st)}
+function kind(st){if(isBad(st))return 'bad';if(['alterado','sem_metadados','aguardando_registros','nao_verificado'].includes(st))return 'warn';if(['importado','sem_alteracao','ok','disponivel'].includes(st))return 'good';return ''}
+async function get(path){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);try{
+  const res=await fetch(API+path,{signal:ctl.signal,cache:'no-store'});if(!res.ok)throw Error(path+' HTTP '+res.status);
+  const data=await res.json();if(data.erro)throw Error(data.erro);return data;
+}finally{clearTimeout(tm)}}
+async function refresh(){const btn=$('refresh');btn.disabled=true;$('state').textContent='Consultando as informacoes no D1...';$('alert').hidden=true;
+  if(!/^https:\/\/[a-z\d.-]+\.[a-z]{2,}$/i.test(API)){$('alert').textContent='Endereco da API nao configurado em docs/config.js.';$('alert').hidden=false;btn.disabled=false;return}
+  const calls=await Promise.allSettled([get('/api/health'),get('/api/status'),get('/api/catalog-updates'),get('/api/monitor')]);
+  const [health,status,feed,monitor]=calls.map(x=>x.status==='fulfilled'?x.value:null);
+  const fails=calls.map((x,i)=>x.status==='rejected'?['health','status','catalog-updates','monitor'][i]+': '+String(x.reason?.message||x.reason):'').filter(Boolean);
+  if(health && (health.db!=='vinculado'||health.schema!=='ok'))fails.push('Worker acessivel, mas banco/schema indisponivel');
+  $('programs').textContent=status?.counts?.programas?.toLocaleString('pt-BR')??'—';
+  $('medicines').textContent=status?.counts?.medicamentos_pbm?.toLocaleString('pt-BR')??'—';
+  $('checked').textContent=dateBR(feed?.checked_at);
+  $('imported').textContent=dateBR(feed?.imported_at);
+  $('changed').textContent=dateBR(feed?.last_changed);
+  $('feed-records').textContent=String(feed?.records??0);
+  $('feed-status').replaceChildren(pill(feed?.state||'nao_verificado',kind(feed?.state)));
+  $('feed-error').textContent=feed?.error?('Ultimo erro: '+feed.error):'';
+  const items=Array.isArray(monitor?.items)?monitor.items:[];
+  $('source-count').textContent=items.length+' fontes';const tb=$('sources');tb.replaceChildren();
+  for(const x of items){const tr=document.createElement('tr');const td1=document.createElement('td');td1.className='source-label';td1.textContent=x.label||x.url||'Fonte';const td2=document.createElement('td');td2.textContent=dateBR(x.checked_at);const td3=document.createElement('td');td3.append(pill(x.state||'nao_verificado',kind(x.state)));if(x.error){const sub=document.createElement('div');sub.className='note';sub.textContent=x.error;td3.append(sub)}const td4=document.createElement('td');td4.textContent=dateBR(x.last_changed);tr.append(td1,td2,td3,td4);tb.append(tr)}
+  if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent=monitor?'Nenhuma fonte cadastrada.':'Nao foi possivel consultar as fontes.';tr.append(td);tb.append(tr)}
+  const last=items.map(x=>Date.parse(x.checked_at||'')).filter(Number.isFinite).sort((a,b)=>b-a)[0];
+  const checkedCount=items.filter(x=>x.checked_at).length;
+  const stale=items.filter(x=>!x.checked_at||(Date.now()-Date.parse(x.checked_at))>72*3600000).length;
+  const warns=[];if(stale)warns.push(stale+' de '+items.length+' fontes sem verificacao nas ultimas 72 horas');
+  if(feed?.state==='aguardando_registros')warns.push('Feed aprovado vazio: nenhum medicamento novo sera importado automaticamente');
+  if(items.some(x=>isBad(x.state)))warns.push('Algumas fontes apresentaram erros de verificacao');
+  if(fails.length){$('alert').className='alert error';$('alert').textContent='Falha na consulta: '+fails.join(' | ');$('alert').hidden=false;$('state').textContent='A conexao precisa de verificacao.'}
+  else{$('state').textContent='Consulta concluida: '+dateBR(new Date().toISOString())+' · '+checkedCount+' fonte(s) com historico';
+    if(warns.length){$('alert').className='alert';$('alert').textContent=warns.join(' · ');$('alert').hidden=false}}
+  btn.disabled=false;
+}
+$('refresh').addEventListener('click',refresh);void refresh();
+</script>
+</body>
+</html>
