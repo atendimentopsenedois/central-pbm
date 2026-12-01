@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Central PBM — Diagnóstico</title><meta name="color-scheme" content="dark"><style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif}body{margin:0;background:#0e1725;color:#edf4ff;padding:2rem 1rem}main{max-width:820px;margin:auto}h1{font-size:1.7rem}p{line-height:1.55;color:#cbd7e6}a{color:#9ed5ff}label{display:block;font-weight:650;margin:1rem 0 .4rem}input{box-sizing:border-box;display:block;width:100%;padding:.8rem;border:1px solid #60748a;border-radius:.5rem;background:#162338;color:white;font:inherit}button{background:#4da2ff;border:0;padding:.8rem 1.2rem;color:#041021;font-weight:700;border-radius:.5rem;margin-top:.8rem;cursor:pointer}button:disabled{opacity:.6}pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#162338;padding:1rem;border-radius:.5rem;border:1px solid #344860}small{color:#b7c7d9}
+</style><script src="./config.js"></script></head>
+<body><main><p><a href="./">← Voltar à Central PBM</a></p><h1>Diagnóstico de conexão</h1><p>Esta página verifica somente os endpoints públicos de leitura. Não utiliza nem armazena senhas e não altera registros no banco.</p><label for="api">Endereço HTTPS da API Cloudflare</label><input id="api" type="url" spellcheck="false" placeholder="https://central-pbm-api.seu-subdominio.workers.dev"><button id="test">Testar API e D1</button><p id="state" aria-live="polite">Nenhum teste realizado.</p><pre id="output">Nenhum resultado.</pre><p><small>O endereço preenchido aqui é usado somente para este teste. Para alterá-lo para todos os colaboradores, edite <code>docs/config.js</code> no repositório GitHub e confirme o commit.</small></p>
+<script>
+const input=document.getElementById('api'), btn=document.getElementById('test'),msg=document.getElementById('state'),out=document.getElementById('output');
+input.value=window.PBM_API_BASE||'';
+btn.addEventListener('click',async()=>{
+ const base=input.value.trim().replace(/\/+$/,'');
+ try{const u=new URL(base);if(u.protocol!=='https:'||u.username||u.password||u.port||!u.hostname.includes('.'))throw Error('Informe um endereco HTTPS publico valido.');}
+ catch(e){msg.textContent=e.message;return;}
+ btn.disabled=true;out.textContent='';msg.textContent='Consultando os endpoints...';
+ const rows=[];
+ for(const path of ['/api/health','/api/status','/api/programs?q=vale&size=2','/api/medicines?q=diovan&size=2']){
+   try{const res=await fetch(base+path,{cache:'no-store',signal:AbortSignal.timeout(10000)});const body=await res.text();rows.push(`${path} — HTTP ${res.status}\n${body.slice(0,1300)}`);}
+   catch(e){rows.push(`${path} — FALHA: ${e.message}`);}
+ }
+ out.textContent=rows.join('\n\n-------------------\n\n');
+ msg.textContent=rows.some(r=>r.includes('FALHA')||r.includes('HTTP 500')||r.includes('HTTP 404'))?'Existe alguma falha: confira a URL, o Worker e a carga do D1.':'Verificacoes concluidas; confira os registros abaixo.';
+ btn.disabled=false;
+});
+</script></main></body></html>
