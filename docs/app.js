@@ -31,7 +31,7 @@ function banner(text,warning=false){const e=el('notice');e.textContent=text;e.cl
 async function loadStatus(){try{const d=await api('/api/status');el('n-programs').textContent=d.counts.programas.toLocaleString('pt-BR');el('n-items').textContent=d.counts.medicamentos_pbm.toLocaleString('pt-BR');el('n-links').textContent=d.counts.cadastros.toLocaleString('pt-BR');el('n-sources').textContent=d.counts.fontes.toLocaleString('pt-BR');}catch(e){banner('Banco central ainda não inicializado. '+e.message,true);}}
 async function loadUser(){try{const d=await api('/api/me');state.role=d.role;el('role').textContent=d.role==='admin'?'Administrador':'Consulta';el('session').textContent=d.email;}catch(e){el('session').textContent='Sem acesso: '+e.message;}}
 async function loadPlatforms(){try{let d=await api('/api/programs?size=1');const sel=el('filter');sel.replaceChildren(new Option('Todas as plataformas','todos'));for(const p of d.platforms){sel.add(new Option(p,p));}}catch{}}
-function selectView(name){if(!configs[name])return;state.view=name;state.page=1;state.q='';state.filter='todos';state.fpMode=name==='fp'?'values':'products';el('q').value='';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));const c=configs[name];el('page-title').textContent=c.title;el('section-eyebrow').textContent=c.kicker;el('section-title').textContent=name==='fp'?'Valores de referência por UF':c.section;el('section-description').textContent=c.desc;el('q').placeholder=name==='fp'?'Buscar medicamento na tabela de valores por UF…':c.placeholder;el('filter-wrap').classList.toggle('hidden',name!=='programas');el('uf-wrap').classList.toggle('hidden',name!=='fp' || state.fpMode!=='values');el('fp-tabs').classList.toggle('hidden',name!=='fp');document.querySelectorAll('[data-fp-mode]').forEach(b=>b.className='btn '+(b.dataset.fpMode===state.fpMode?'primary':'subtle'));el('stats').classList.toggle('hidden',name==='monitor');banner(name==='fp'?'Os valores de referência por UF são exibidos somente quando importados; não são valores pagos pelo consumidor.':name==='geral'?'O cadastro CMED/Anvisa não comprova participação em PBM.':name==='monitor'?'Monitoramento verifica fontes e detecta alterações, mas não autentica condições comerciais.': 'Dados conforme fontes disponíveis; confirme vigência e desconto no programa.');
+function selectView(name){if(!configs[name])return;state.view=name;state.page=1;state.q='';state.filter='todos';state.fpMode=name==='fp'?'values':'products';el('q').value='';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));const c=configs[name];el('page-title').textContent=c.title;el('section-eyebrow').textContent=c.kicker;el('section-title').textContent=name==='fp'?'Valores de referência por UF':c.section;el('section-description').textContent=c.desc;el('q').placeholder=name==='fp'?'Buscar medicamento na tabela de valores por UF…':c.placeholder;el('filter-wrap').classList.toggle('hidden',name!=='programas');el('uf-wrap').classList.toggle('hidden',name!=='fp' || state.fpMode!=='values');el('fp-tabs').classList.toggle('hidden',name!=='fp');el('fp-operations').classList.toggle('hidden',name!=='fp');document.querySelectorAll('[data-fp-mode]').forEach(b=>b.className='btn '+(b.dataset.fpMode===state.fpMode?'primary':'subtle'));el('stats').classList.toggle('hidden',name==='monitor');banner(name==='fp'?'Os valores de referência por UF são exibidos somente quando importados; não são valores pagos pelo consumidor.':name==='geral'?'O cadastro CMED/Anvisa não comprova participação em PBM.':name==='monitor'?'Monitoramento verifica fontes e detecta alterações, mas não autentica condições comerciais.': 'Dados conforme fontes disponíveis; confirme vigência e desconto no programa.');
   if(name==='monitor'&&state.role==='admin')addMonitorButton();else document.getElementById('monitor-actions')?.remove();
   void load();}
 function addMonitorButton(){document.getElementById('monitor-actions')?.remove();const box=create('div','monitor-box');box.id='monitor-actions';box.append(create('span','','Somente administrador: executar conferência de até 6 fontes públicas.'));const btn=create('button','btn primary','Verificar agora');btn.onclick=async()=>{btn.disabled=true;btn.textContent='Verificando…';try{const data=await api('/api/admin/check-now',{method:'POST',headers:{'X-PBM-Action':'check'}});banner(`${data.n} fonte(s) verificadas. Alterações exigem revisão antes de importar.`);await load();}catch(e){banner(e.message,true);}finally{btn.disabled=false;btn.textContent='Verificar agora';}};box.append(btn);el('notice').after(box);}
@@ -59,3 +59,54 @@ for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('clic
 for(const b of document.querySelectorAll('[data-fp-mode]'))b.addEventListener('click',()=>{state.fpMode=b.dataset.fpMode;state.page=1;el('uf-wrap').classList.toggle('hidden',state.fpMode!=='values');el('section-title').textContent=state.fpMode==='values'?'Valores de referência por UF':'Medicamentos / EAN';el('q').placeholder=state.fpMode==='values'?'Buscar medicamento na tabela de valores por UF…':'Medicamento ou EAN…';document.querySelectorAll('[data-fp-mode]').forEach(x=>x.className='btn '+(x.dataset.fpMode===state.fpMode?'primary':'subtle'));void load();});
 const uf=el('uf');for(const x of 'AC AL AP AM BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' '))uf.add(new Option(x,x));uf.value='SP';uf.addEventListener('change',e=>{state.uf=e.target.value;state.page=1;void load();});
 await loadUser();await Promise.all([loadStatus(),loadPlatforms(),api('/api/registrations?size=100').then(x=>regCache.push(...x.items)).catch(()=>{})]);selectView('medicamentos');
+
+
+/* Farmácia Popular: painel de status somente leitura.
+   Não possui token, endpoint de escrita ou acionamento público. */
+const FP_ACTIONS_URL='https://api.github.com/repos/atendimentopsenedois/central-pbm/actions/workflows/atualizar-farmacia-popular.yml/runs?per_page=1';
+const FP_MIN_INTERVAL_MS=60000;
+let fpLastStatusAt=0, fpStatusBusy=false;
+function fpStatusText(msg){const e=el('fp-status-output');if(e)e.textContent=msg;}
+async function fpFetchSafe(url,limitMs=12000){
+  const ctl=new AbortController();const tid=setTimeout(()=>ctl.abort(),limitMs);
+  try{const res=await fetch(url,{signal:ctl.signal,cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
+    if(!res.ok)throw Error('HTTP '+res.status);
+    return await res.json();
+  }finally{clearTimeout(tid)}
+}
+el('fp-check-status')?.addEventListener('click',async ()=>{
+  if(fpStatusBusy)return;
+  const now=Date.now();
+  if(now-fpLastStatusAt<FP_MIN_INTERVAL_MS){fpStatusText('Consulta limitada a uma por minuto. Use os dados da verificação anterior e tente novamente depois.');return;}
+  fpStatusBusy=true;fpLastStatusAt=now;const btn=el('fp-check-status');btn.disabled=true;
+  const badge=el('fp-update-state');badge.textContent='Verificando';
+  fpStatusText('Verificando GitHub Actions, saúde da API e valor de referência no D1...');
+  try{
+    const base=String(window.PBM_API_BASE||'').trim().replace(/\/+$/,'');
+    if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(base))throw Error('URL da API inválida em config.js');
+    const queries=await Promise.allSettled([
+      fpFetchSafe(FP_ACTIONS_URL),
+      fpFetchSafe(base+'/api/health'),
+      fpFetchSafe(base+'/api/fp-values?q=dapagliflozina&uf=SP&page=1&size=30')
+    ]);
+    const run=queries[0].status==='fulfilled'?queries[0].value.workflow_runs?.[0]:null;
+    const health=queries[1].status==='fulfilled'?queries[1].value:null;
+    const catalog=queries[2].status==='fulfilled'?queries[2].value:null;
+    const errors=queries.map((x,i)=>x.status==='rejected'?['GitHub Actions','API','Valores FP'][i]+': '+x.reason.message:'').filter(Boolean);
+    const working=health?.db==='vinculado' && health?.schema==='ok';
+    const rows=Array.isArray(catalog?.items)?catalog.items:[];
+    const dapa=rows.find(x=>/dapagliflozina/i.test(String(x.item||'')) && String(x.uf)==='SP');
+    const price=dapa?Number(dapa.cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'Não localizado';
+    const runLabel=run?(run.status==='completed'?(run.conclusion==='success'?'Sucesso':'Falha ('+run.conclusion+')'):'Em andamento ('+run.status+')'):'Sem execução registrada';
+    const date=run?.created_at?new Date(run.created_at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'Não informada';
+    const oldValue=dapa&&Number(dapa.cents)!==205;
+    badge.textContent=errors.length?'Indisponibilidade parcial':!working?'API indisponível':oldValue?'Valor desatualizado':run?.conclusion==='success'?'Execução OK':'Verificação necessária';
+    fpStatusText('GitHub Actions: '+runLabel+' — '+date+' | API/D1: '+(working?'Disponível':'Indisponível ou não verificada')+
+      ' | Dapagliflozina 10 mg/SP: '+price+(dapa?' (referência '+String(dapa.dataset_date||'não informada')+')':'')+
+      (oldValue?' | Atenção: não corresponde a R$ 2,05 da Portaria 12.613/2026.':'')+
+      (errors.length?' | Erros: '+errors.join('; '):'')+
+      ' | Execução verde não comprova importação: confira a revisão e a data dos dados no D1.');
+  }catch(e){badge.textContent='Falha na consulta';fpStatusText('Não foi possível concluir a verificação: '+e.message);}
+  finally{fpStatusBusy=false;btn.disabled=false;}
+});
+
