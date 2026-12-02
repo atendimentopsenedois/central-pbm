@@ -1,0 +1,41 @@
+name: Atualizar Farmacia Popular - Ministerio da Saude
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9,21 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: central-pbm-fp-oficial
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Obter codigo
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements-fp.txt
+      - name: Verificar sintaxe do sincronizador
+        run: python -m py_compile scripts/fp_sync_official.py
+      - name: Consultar fonte oficial e atualizar D1
+        env:
+          CLOUDFLARE_FP_D1_TOKEN: ${{ secrets.CLOUDFLARE_FP_D1_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_FP_D1_TOKEN" || { echo 'Configure Secret CLOUDFLARE_FP_D1_TOKEN'; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo 'Configure Variable CLOUDFLARE_ACCOUNT_ID'; exit 1; }
+          test -n "$CLOUDFLARE_D1_DATABASE_ID" || { echo 'Configure Variable CLOUDFLARE_D1_DATABASE_ID'; exit 1; }
+          python scripts/fp_sync_official.py
