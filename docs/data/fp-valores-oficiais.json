@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "document": "Portaria GM/MS n. 12.613/2026",
+  "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao/portaria-gmms-no-12-613-de-30-de-novembro-2026.pdf/view",
+  "dataset_date": "2026-12-01",
+  "note": "Fonte oficial verificável; referência por comprimido, não preço cobrado do paciente. O D1 pode ainda estar pendente de sincronização.",
+  "records": [
+    {
+      "item": "Dapagliflozina 10 mg",
+      "unit": "1 (um) comprimido",
+      "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao/portaria-gmms-no-12-613-de-30-de-novembro-2026.pdf/view",
+      "dataset_date": "2026-12-01",
+      "values": {
+        "AC": 205,
+        "AL": 205,
+        "AM": 205,
+        "AP": 205,
+        "BA": 205,
+        "CE": 205,
+        "DF": 205,
+        "ES": 205,
+        "GO": 205,
+        "MA": 205,
+        "MG": 205,
+        "MS": 205,
+        "MT": 205,
+        "PA": 205,
+        "PB": 205,
+        "PE": 205,
+        "PI": 205,
+        "PR": 205,
+        "RJ": 205,
+        "RN": 205,
+        "RO": 205,
+        "RR": 205,
+        "RS": 205,
+        "SC": 205,
+        "SE": 205,
+        "SP": 205,
+        "TO": 205
+      }
+    }
+  ]
+}
