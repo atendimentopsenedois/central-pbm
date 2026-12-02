@@ -1,0 +1,53 @@
+name: Diagnostico somente leitura dos catalogos
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/diagnostico-catalogos.yml']
+permissions:
+  contents: read
+concurrency:
+  group: central-pbm-catalog-discovery
+  cancel-in-progress: false
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-fp.txt
+      - name: Ler estrutura e endpoints existentes (sem gravacao)
+        env:
+          CLOUDFLARE_FP_D1_TOKEN: ${{ secrets.CLOUDFLARE_FP_D1_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID || secrets.CLOUDFLARE_D1_DATABASE_ID }}
+          PBM_API_URL: ${{ vars.PBM_API_URL }}
+        run: |
+          python - <<'PY'
+          import os,re,json,requests
+          from scripts.fp_sync_official import D1
+          db=D1()
+          rows=db.rows("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE '_cf_%' ORDER BY name")
+          for r in rows:
+              n=r['name']
+              if not re.fullmatch(r'[a-zA-Z_][a-zA-Z0-9_]*',n): continue
+              if re.search(r'general|cmed|catalog|medicine|program|registration|source|monitor|pbm',n,re.I):
+                  cols=db.rows('PRAGMA table_info('+n+')')
+                  idx=db.rows('PRAGMA index_list('+n+')')
+                  print(json.dumps({'table':n,'columns':cols,'indexes':idx},ensure_ascii=False))
+          base=os.environ['PBM_API_URL'].rstrip('/')
+          if not re.fullmatch(r'https://[a-zA-Z0-9.-]+\.workers\.dev',base):raise RuntimeError('API invalida')
+          for path in ['/api/general?size=1','/api/monitor','/api/medicines?q=diffucare&size=10','/api/registrations?size=30']:
+              try:
+                  r=requests.get(base+path,timeout=(5,15),allow_redirects=False);r.raise_for_status()
+                  v=r.json()
+                  if 'monitor' in path:
+                      v={'items':[{k:x.get(k) for k in ['label','category','url','state','checked_at','last_changed']} for x in v.get('items',[])]}
+                  elif 'registrations' in path:
+                      v={'items':[{k:x.get(k) for k in ['program','manufacturer','registration_url','kind','checked_at']} for x in v.get('items',[])]}
+                  print(json.dumps({'path':path,'data':v},ensure_ascii=False))
+              except Exception as e:print(json.dumps({'path':path,'state':type(e).__name__}))
+          PY
