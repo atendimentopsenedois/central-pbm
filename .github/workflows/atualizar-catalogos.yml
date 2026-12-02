@@ -1,0 +1,100 @@
+name: Atualizar catalogos e fontes PBM
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 9,21 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/atualizar-catalogos.yml'
+      - 'scripts/catalog_sync.py'
+      - 'tests/catalog_sync_tests.py'
+permissions:
+  contents: read
+concurrency:
+  group: central-pbm-catalogos
+  cancel-in-progress: false
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-fp.txt openpyxl==3.1.5
+      - name: Testar importadores
+        run: |
+          python -m py_compile scripts/catalog_sync.py
+          PYTHONPATH=scripts python -m unittest discover -s tests -p catalog_sync_tests.py -v
+      - name: Consultar fontes e atualizar catalogos
+        id: sync
+        continue-on-error: true
+        env:
+          CLOUDFLARE_FP_D1_TOKEN: ${{ secrets.CLOUDFLARE_FP_D1_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID || secrets.CLOUDFLARE_D1_DATABASE_ID }}
+          PBM_API_URL: ${{ vars.PBM_API_URL }}
+          PBM_SYNC_TOKEN: ${{ secrets.PBM_SYNC_TOKEN }}
+        run: python scripts/catalog_sync.py
+      - name: Gerar relatorio se a inicializacao falhou
+        if: always()
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,datetime
+          p=pathlib.Path('catalogos-report.json')
+          if not p.exists():
+              ts=datetime.datetime.now(datetime.timezone.utc).isoformat()
+              p.write_text(json.dumps({'run_id':os.environ['GITHUB_RUN_ID'],'attempt':os.environ['GITHUB_RUN_ATTEMPT'],'checked_at':ts,'state':'pendencias','modules':{k:{'state':'falha','note':'Inicializacao ou testes falharam; consulte os logs.'} for k in ['geral','medicamentos','programas','cadastros','monitor']}}))
+          PY
+      - name: Guardar auditoria
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalogos-auditoria-${{ github.run_attempt }}
+          path: catalogos-report.json
+          retention-days: 30
+      - name: Sinalizar falhas tecnicas
+        if: always()
+        run: test "${{ steps.sync.outcome }}" = success
+  publicar:
+    if: always()
+    needs: atualizar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: catalogos-auditoria-${{ github.run_attempt }}
+          path: .audit
+      - name: Publicar historico por modulo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('docs/data/status-catalogos.json')
+          r=json.loads(pathlib.Path('.audit/catalogos-report.json').read_text())
+          old=json.loads(p.read_text()) if p.exists() else {'history':[]}
+          history=[r]+[x for x in old.get('history',[]) if (x.get('run_id'),x.get('attempt'))!=(r.get('run_id'),r.get('attempt'))]
+          # Preserve the last completed audit when a rate-limited invocation is requested.
+          last=old.get('last_collection')
+          if r.get('state')!='limitado':last=r
+          p.write_text(json.dumps({'schema':1,'latest':r,'last_collection':last,'history':history[:30]},ensure_ascii=False,indent=2)+'\n')
+          PY
+            git add docs/data/status-catalogos.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Atualizar auditoria dos catalogos [skip ci]"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1

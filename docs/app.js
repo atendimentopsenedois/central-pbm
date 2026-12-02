@@ -31,10 +31,9 @@ function banner(text,warning=false){const e=el('notice');e.textContent=text;e.cl
 async function loadStatus(){try{const d=await api('/api/status');el('n-programs').textContent=d.counts.programas.toLocaleString('pt-BR');el('n-items').textContent=d.counts.medicamentos_pbm.toLocaleString('pt-BR');el('n-links').textContent=d.counts.cadastros.toLocaleString('pt-BR');el('n-sources').textContent=d.counts.fontes.toLocaleString('pt-BR');}catch(e){banner('Banco central ainda não inicializado. '+e.message,true);}}
 async function loadUser(){try{const d=await api('/api/me');state.role=d.role;el('role').textContent=d.role==='admin'?'Administrador':'Consulta';el('session').textContent=d.email;}catch(e){el('session').textContent='Sem acesso: '+e.message;}}
 async function loadPlatforms(){try{let d=await api('/api/programs?size=1');const sel=el('filter');sel.replaceChildren(new Option('Todas as plataformas','todos'));for(const p of d.platforms){sel.add(new Option(p,p));}}catch{}}
-function selectView(name){if(!configs[name])return;state.view=name;state.page=1;state.q='';state.filter='todos';state.fpMode=name==='fp'?'values':'products';el('q').value='';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));const c=configs[name];el('page-title').textContent=c.title;el('section-eyebrow').textContent=c.kicker;el('section-title').textContent=name==='fp'?'Valores de referência por UF':c.section;el('section-description').textContent=c.desc;el('q').placeholder=name==='fp'?'Buscar medicamento na tabela de valores por UF…':c.placeholder;el('filter-wrap').classList.toggle('hidden',name!=='programas');el('uf-wrap').classList.toggle('hidden',name!=='fp' || state.fpMode!=='values');el('fp-tabs').classList.toggle('hidden',name!=='fp');el('fp-operations').classList.toggle('hidden',name!=='fp');document.querySelectorAll('[data-fp-mode]').forEach(b=>b.className='btn '+(b.dataset.fpMode===state.fpMode?'primary':'subtle'));el('stats').classList.toggle('hidden',name==='monitor'||name==='fp');el('home-hero').classList.toggle('hidden',name==='fp');el('fp-row').classList.toggle('hidden',name!=='fp');el('fp-status-panel').classList.add('hidden');el('fp-check-status').setAttribute('aria-expanded','false');banner(name==='fp'?'Os valores de referência por UF são exibidos somente quando importados; não são valores pagos pelo consumidor.':name==='geral'?'O cadastro CMED/Anvisa não comprova participação em PBM.':name==='monitor'?'Monitoramento verifica fontes e detecta alterações, mas não autentica condições comerciais.': 'Dados conforme fontes disponíveis; confirme vigência e desconto no programa.');
-  if(name==='monitor'&&state.role==='admin')addMonitorButton();else document.getElementById('monitor-actions')?.remove();
+function selectView(name){if(!configs[name])return;state.view=name;state.page=1;state.q='';state.filter='todos';state.fpMode=name==='fp'?'values':'products';el('q').value='';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));const c=configs[name];el('page-title').textContent=c.title;el('section-eyebrow').textContent=c.kicker;el('section-title').textContent=name==='fp'?'Valores de referência por UF':c.section;el('section-description').textContent=c.desc;el('q').placeholder=name==='fp'?'Buscar medicamento na tabela de valores por UF…':c.placeholder;el('filter-wrap').classList.toggle('hidden',name!=='programas');el('uf-wrap').classList.toggle('hidden',name!=='fp' || state.fpMode!=='values');el('fp-tabs').classList.toggle('hidden',name!=='fp');el('fp-operations').classList.remove('hidden');document.querySelectorAll('[data-fp-mode]').forEach(b=>b.className='btn '+(b.dataset.fpMode===state.fpMode?'primary':'subtle'));el('stats').classList.toggle('hidden',name==='monitor'||name==='fp'||name==='geral');el('home-hero').classList.toggle('hidden',name==='fp'||name==='geral'||name==='monitor');configureModuleControls(name);banner(name==='fp'?'Os valores de referência por UF são exibidos somente quando importados; não são valores pagos pelo consumidor.':name==='geral'?'Catálogo oficial CMED/Anvisa, independente dos PBMs. As apresentações não comprovam adesão a programas de desconto.':name==='monitor'?'Monitoramento verifica fontes e detecta alterações, mas não autentica condições comerciais.': 'Dados conforme fontes disponíveis; confirme vigência e desconto no programa.');
+  document.getElementById('monitor-actions')?.remove();
   void load();}
-function addMonitorButton(){document.getElementById('monitor-actions')?.remove();const box=create('div','monitor-box');box.id='monitor-actions';box.append(create('span','','Somente administrador: executar conferência de até 6 fontes públicas.'));const btn=create('button','btn primary','Verificar agora');btn.onclick=async()=>{btn.disabled=true;btn.textContent='Verificando…';try{const data=await api('/api/admin/check-now',{method:'POST',headers:{'X-PBM-Action':'check'}});banner(`${data.n} fonte(s) verificadas. Alterações exigem revisão antes de importar.`);await load();}catch(e){banner(e.message,true);}finally{btn.disabled=false;btn.textContent='Verificar agora';}};box.append(btn);el('notice').after(box);}
 async function load(){const current=++state.requestId;const c=configs[state.view];let u=new URL(state.view==='fp'&&state.fpMode==='values'?'/api/fp-values':c.endpoint,location.origin);if(state.view!=='monitor'){u.searchParams.set('q',state.q);u.searchParams.set('page',state.page);u.searchParams.set('size',state.size);}
   if(state.view==='programas'&&state.filter!=='todos')u.searchParams.set('platform',state.filter);
   if(state.view==='fp'&&state.fpMode==='values')u.searchParams.set('uf',state.uf);
@@ -49,6 +48,7 @@ async function load(){const current=++state.requestId;const c=configs[state.view
     el('page').textContent=`Página ${state.view==='monitor'?1:state.page} de ${state.view==='monitor'?1:max}`;
     el('prev').disabled=state.view==='monitor'||state.page<=1;el('next').disabled=state.view==='monitor'||state.page>=max;
     el('meta').textContent=state.view==='monitor'?'Últimas verificações técnicas':'Registros com origem identificada';
+    if(state.view==='geral'&&total===0&&!state.q)banner('A base CMED ainda não possui registros disponíveis. Use Atualizar para importar a lista oficial e Status para acompanhar.',true);
   }catch(e){if(current!==state.requestId)return;banner('Não foi possível consultar a base: '+e.message,true);el('total').textContent='—';}
 }
 let wait;el('q').addEventListener('input',e=>{clearTimeout(wait);wait=setTimeout(()=>{state.q=e.target.value.trim().slice(0,100);state.page=1;void load();},260);});
@@ -58,58 +58,141 @@ el('prev').addEventListener('click',()=>{if(state.page>1){state.page--;void load
 for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>selectView(b.dataset.view));
 for(const b of document.querySelectorAll('[data-fp-mode]'))b.addEventListener('click',()=>{state.fpMode=b.dataset.fpMode;state.page=1;el('uf-wrap').classList.toggle('hidden',state.fpMode!=='values');el('section-title').textContent=state.fpMode==='values'?'Valores de referência por UF':'Medicamentos / EAN';el('q').placeholder=state.fpMode==='values'?'Buscar medicamento na tabela de valores por UF…':'Medicamento ou EAN…';document.querySelectorAll('[data-fp-mode]').forEach(x=>x.className='btn '+(x.dataset.fpMode===state.fpMode?'primary':'subtle'));void load();});
 const uf=el('uf');for(const x of 'AC AL AP AM BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' '))uf.add(new Option(x,x));uf.value='SP';uf.addEventListener('change',e=>{state.uf=e.target.value;state.page=1;void load();});
-await loadUser();await Promise.all([loadStatus(),loadPlatforms(),api('/api/registrations?size=100').then(x=>regCache.push(...x.items)).catch(()=>{})]);selectView('medicamentos');
 
 
 
-/* Central PBM: status publico de auditoria, sem credenciais ou escrita. */
-const FP_REPORT_URL='https://raw.githubusercontent.com/atendimentopsenedois/central-pbm/main/docs/data/status-atualizacao.json';
-const FP_RUNS_URL='https://github.com/atendimentopsenedois/central-pbm/actions/workflows/atualizar-farmacia-popular.yml';
-let fpLastStatusAt=0,fpStatusBusy=false,fpCached=null;
-const fpLabels={validado_escopo:'Validação do escopo concluída',pendencias:'Pendências na validação',importado:'Importado',sem_mudanca:'Sem alteração',parcial:'Importação parcial',falha:'Falha',limitado:'Intervalo mínimo',disponivel:'Disponível',confirmado:'Confirmado',nao_confirmado:'Não confirmado',sem_dados_aprovados:'Sem dados PBM aprovados',somente_manual:'Importação PBM somente manual',bloqueado:'Configuração pendente',configuracao_pendente:'Configuração pendente',nao_executado:'Não executado'};
-function fpLabel(x){return fpLabels[x]||String(x||'Não verificado');}
-async function fpFetchSafe(url){
-  const ctl=new AbortController(),tid=setTimeout(()=>ctl.abort(),12000);
+
+
+/* Compact authenticated update links and read-only, module-specific status. */
+const GH='https://github.com/atendimentopsenedois/central-pbm';
+const RAW='https://raw.githubusercontent.com/atendimentopsenedois/central-pbm/main/docs/data/';
+const GH_API='https://api.github.com/repos/atendimentopsenedois/central-pbm/actions/workflows/';
+const UPDATE_CONFIG={
+  fp:{family:'fp',workflow:'atualizar-farmacia-popular.yml',file:'status-atualizacao.json',source:'https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao'},
+  catalogos:{family:'catalogos',workflow:'atualizar-catalogos.yml',file:'status-catalogos.json',source:'https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos'}
+};
+const labelMap={validado:'Validado',validado_escopo:'Validação concluída',pendencias:'Pendências',importado:'Importado',sem_mudanca:'Sem alteração',parcial:'Atualização parcial',falha:'Falha',limitado:'Limite de atualização',disponivel:'Disponível',confirmado:'Confirmado',nao_confirmado:'Não confirmado',verificado:'Verificado',acessivel:'Acessível',alterado:'Alteração detectada',sem_metadados:'Sem metadados',indisponivel:'Indisponível',nao_homologado:'Fonte não homologada',sem_dados_aprovados:'Sem novos dados aprovados',somente_manual:'Somente manual',bloqueado:'Configuração pendente',configuracao_pendente:'Configuração pendente',nao_executado:'Não executado'};
+const label=x=>labelMap[x]||String(x||'Não verificado');
+const familyFor=v=>v==='fp'?'fp':'catalogos';
+const updateFor=v=>UPDATE_CONFIG[familyFor(v)];
+const money=c=>typeof c==='number'?(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'não confirmado';
+let busy=false,serial=0;
+const statusCache=new Map();
+function configureModuleControls(view){
+  const config=updateFor(view);
+  el('fp-row').classList.remove('hidden');
+  el('fp-row').classList.toggle('is-fp',view==='fp');
+  el('fp-force-update').href=GH+'/actions/workflows/'+config.workflow;
+  el('fp-force-update').title='Atualização autenticada no GitHub: Run workflow → main';
+  const source=el('module-source');source.href=config.source;
+  source.classList.toggle('hidden',view!=='fp'&&view!=='geral');
+  el('fp-status-panel').classList.add('hidden');
+  el('fp-check-status').setAttribute('aria-expanded','false');
+  el('fp-status-panel').querySelector('details').open=false;
+  serial++;
+}
+async function fetchStatus(url){
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
   try{const r=await fetch(url,{signal:ctl.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}
-  finally{clearTimeout(tid);}
+  finally{clearTimeout(tm);}
 }
-const fpMoney=c=>typeof c==='number'?(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'não confirmado';
-function fpRender(report,live,health){
-  const badge=el('fp-update-state'),out=el('fp-status-output'),detail=el('fp-audit-detail');
-  const latest=report?.latest,fp=latest?.fp||{};
-  const current=live?.items?.find(x=>x.uf==='SP'&&slug(x.item)==='dapagliflozina10mg');
+function textLine(parent,s,cls=''){parent.append(create('p',cls,s));}
+function actionLink(parent,title,href){
+  const a=create('a','fp-source',title);a.href=href;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);
+}
+function moduleData(report,view){
+  const latest=report?.latest;
+  if(view==='fp'){
+    const chosen=latest?.fp?.state==='limitado'?(report?.history||[]).find(x=>x.fp?.state!=='limitado')||latest:latest;
+    return {audit:chosen,data:chosen?.fp};
+  }
+  const chosen=latest?.state==='limitado'?report?.last_collection||latest:latest;
+  return {audit:chosen,data:chosen?.modules?.[view]};
+}
+function renderModuleStatus(view,pack){
+  if(state.view!==view)return;
+  const {report,live,health,run}=pack;
+  const latest=report?.latest,{audit,data:d}=moduleData(report,view),config=updateFor(view);
+  const badge=el('fp-update-state'),out=el('fp-status-output'),detail=el('fp-audit-detail'),actions=el('fp-status-actions');
   const working=health?.db==='vinculado'&&health?.schema==='ok';
-  const agrees=current&&typeof fp.dapagliflozina_sp==='number'&&current.cents===fp.dapagliflozina_sp;
-  badge.textContent=!latest?'Não verificado':fp.state==='configuracao_pendente'||fp.message==='IDs D1 incorretos'?'Configuração pendente':latest.state==='validado_escopo'&&working&&agrees?'Atualizado':fp.state==='parcial'&&agrees?'Atualização parcial':'Verificar pendências';
-  out.textContent='API: '+(working?'disponível':'não confirmada')+' · Última verificação: '+fmtDate(latest?.checked_at)+(current?' · Dapagliflozina/SP no banco: '+fpMoney(current.cents):'');
+  const active=run&&['queued','in_progress','waiting','requested','pending'].includes(run.status);
+  const current=view==='fp'?live?.items?.find(x=>x.uf==='SP'&&slug(x.item)==='dapagliflozina10mg'):null;
+  const agrees=current&&typeof d?.dapagliflozina_sp==='number'&&current.cents===d.dapagliflozina_sp;
+  const apiOk=working&&Array.isArray(live?.items);
+  let s=!d?'Não verificado':label(d.state);
+  if(view==='fp'&&d){
+    if(d.state==='parcial'&&agrees)s='Atualização parcial';
+    else if(['importado','sem_mudanca'].includes(d.state)&&agrees&&apiOk)s='Atualizado';
+    else if(d.state==='configuracao_pendente')s='Configuração pendente';
+  }
+  if(active)s=run.status==='queued'?'Na fila':'Em execução';
+  else if(!apiOk)s='API não confirmada';
+  badge.textContent=s;
+  badge.dataset.state=active?'running':!apiOk||!d||d.state==='falha'?'warn':d.state==='parcial'||d.state==='limitado'?'partial':'ok';
+  out.textContent='API: '+(apiOk?'disponível':'não confirmada')+' · Última coleta: '+fmtDate(audit?.finished_at||audit?.checked_at)
+    +(view==='fp'?(current?' · Dapagliflozina/SP: '+money(current.cents):''):(typeof live?.total==='number'?' · '+live.total.toLocaleString('pt-BR')+' registros':Array.isArray(live?.items)&&view==='monitor'?' · '+live.items.length+' fontes':''));
+  actions.replaceChildren();
+  const runId=run?.id||latest?.run_id;
+  if(/^\d+$/.test(String(runId)))actionLink(actions,active?'Acompanhar execução ↗':'Ver execução ↗',GH+'/actions/runs/'+runId);
+  if(d?.source_url&&safeHref(d.source_url))actionLink(actions,'Fonte consultada ↗',safeHref(d.source_url));
+  else if(view==='geral'||view==='fp')actionLink(actions,'Fonte oficial ↗',config.source);
   detail.replaceChildren();
-  if(!latest){detail.append(create('p','muted','Nenhum relatório consolidado acessível. Consulte a execução no GitHub.'));return;}
-  detail.append(create('p','','Farmácia Popular: '+fpLabel(fp.state)+' · '+(fp.verified??0)+' registros verificados · '+(fp.changed??0)+' alterações · '+(fp.unmatched??0)+' sem correspondência · '+(fp.newer??0)+' mais recentes preservados.'));
-  if(fp.document)detail.append(create('p','','Documento: '+fp.document+' | Vigência: '+(fp.effective||'não confirmada')));
-  if(fp.message)detail.append(create('p','muted',fp.message));
-  const labels={health:'Saúde API / D1',programas:'Programas',medicamentos_pbm:'Medicamentos PBM',cadastros:'Cadastros',catalogo_geral:'Catálogo geral',fp_ean:'Farmácia Popular / EAN',monitor:'Fontes',fp_api:'Conferência do valor via API',pbm_import:'Importação PBM'};
-  const ul=create('ul');for(const [k,v] of Object.entries(latest.checks||{})){ul.append(create('li','',(labels[k]||k)+': '+fpLabel(v.state)+(typeof v.total==='number'?' ('+v.total+' registros)':'')));}detail.append(ul);
-  if(fp.changes?.length){const d=create('details');d.append(create('summary','','Alterações verificadas ('+fp.changes.length+' exibidas)'));const list=create('ul');for(const x of fp.changes){list.append(create('li','',x.item+' · '+x.uf+': '+fpMoney(x.old)+' → '+fpMoney(x.new)));}d.append(list);detail.append(d);}
-  const hist=create('details');hist.append(create('summary','','Histórico das últimas execuções'));const list=create('ul');
-  for(const r of (report.history||[]).slice(0,30)){const li=create('li','',fmtDate(r.checked_at)+' · '+fpLabel(r.state)+' · FP: '+fpLabel(r.fp?.state)+' ');if(/^\d+$/.test(String(r.run_id))){const link=create('a','btn-link','Execução ↗');link.href='https://github.com/atendimentopsenedois/central-pbm/actions/runs/'+r.run_id;link.target='_blank';link.rel='noopener noreferrer';li.append(link);}list.append(li);}hist.append(list);detail.append(hist);
+  if(!d){textLine(detail,'Nenhuma auditoria publicada para este módulo. Atualize pelo GitHub e consulte novamente.','muted');return;}
+  if(latest?.state==='limitado'||latest?.fp?.state==='limitado')textLine(detail,'A tentativa mais recente respeitou o intervalo de proteção. Os dados da coleta anterior foram preservados.','muted');
+  if(view==='fp'){
+    textLine(detail,'Farmácia Popular: '+label(d.state)+' · '+(d.verified??0)+' registros verificados · '+(d.changed??0)+' alterações.');
+    if(d.document)textLine(detail,d.document+' · Vigência: '+(d.effective||'não confirmada'));
+    if(d.message)textLine(detail,d.message,'muted');
+    if(d.changes?.length){const dt=create('details');dt.append(create('summary','','Alterações verificadas'));const ul=create('ul');for(const x of d.changes)ul.append(create('li','',x.item+' · '+x.uf+': '+money(x.old)+' → '+money(x.new)));dt.append(ul);detail.append(dt);}
+  }else{
+    const parts=[];
+    if(typeof d.verified==='number')parts.push(d.verified+' verificados');
+    if(typeof d.changed==='number')parts.push(d.changed+' alterados');
+    if(typeof d.source_records==='number')parts.push(d.source_records+' registros na fonte');
+    if(typeof d.remaining==='number')parts.push(d.remaining+' pendentes de importação');
+    if(typeof d.retained_obsolete==='number'&&d.retained_obsolete)parts.push(d.retained_obsolete+' registros anteriores preservados');
+    if(typeof d.unavailable==='number')parts.push(d.unavailable+' indisponíveis');
+    if(parts.length)textLine(detail,parts.join(' · '));
+    if(d.source_date)textLine(detail,'Publicação de origem: '+d.source_date);
+    if(d.note)textLine(detail,d.note,'muted');
+    if(d.approved)textLine(detail,'Dados PBM revisados: '+label(d.approved.state)+(d.approved.note?' · '+d.approved.note:''),'muted');
+    if(d.examples?.length&&view==='medicamentos'){const ul=create('ul');for(const x of d.examples)ul.append(create('li','',x.name+' · '+x.ean+' · '+x.discount));detail.append(ul);}
+    if(d.checks?.length&&view==='monitor'){const ul=create('ul');for(const x of d.checks)ul.append(create('li','',x.label+': '+label(x.state)+(x.http?' (HTTP '+x.http+')':'')));detail.append(ul);}
+  }
+  const hist=create('details');hist.append(create('summary','','Histórico das últimas execuções'));const ul=create('ul');
+  for(const r of (report?.history||[]).slice(0,30)){
+    const data=view==='fp'?r.fp:r.modules?.[view];
+    const li=create('li','',fmtDate(r.finished_at||r.checked_at)+' · '+label(data?.state||r.state)+' ');
+    if(/^\d+$/.test(String(r.run_id)))actionLink(li,'Execução ↗',GH+'/actions/runs/'+r.run_id);
+    ul.append(li);
+  }
+  hist.append(ul);detail.append(hist);
 }
-el('fp-check-status')?.addEventListener('click',async()=>{
-  const panel=el('fp-status-panel'),btn0=el('fp-check-status');
-  if(!panel.classList.contains('hidden')){panel.classList.add('hidden');btn0.setAttribute('aria-expanded','false');return;}
-  panel.classList.remove('hidden');btn0.setAttribute('aria-expanded','true');
-  if(fpStatusBusy)return;
-  let prior=fpLastStatusAt;try{prior=Math.max(prior,Number(localStorage.getItem('central-pbm-status-last')||0));}catch{}
-  if(Date.now()-prior<60000){if(fpCached)fpRender(...fpCached);else el('fp-status-output').textContent='Consulta limitada a uma por minuto neste navegador. A execução pode ser acompanhada no GitHub.';return;}
-  fpStatusBusy=true;fpLastStatusAt=Date.now();try{localStorage.setItem('central-pbm-status-last',String(fpLastStatusAt));}catch{}
-  const btn=el('fp-check-status');btn.disabled=true;
-  el('fp-status-output').textContent='Consultando auditoria publicada e dados reais da API...';
+async function checkModuleStatus(){
+  const view=state.view,config=updateFor(view),panel=el('fp-status-panel'),btn=el('fp-check-status');
+  panel.classList.remove('hidden');btn.setAttribute('aria-expanded','true');
+  const cached=statusCache.get(view);
+  if(cached&&Date.now()-cached.at<60000){renderModuleStatus(view,cached);return;}
+  const throttleKey='central-pbm-status-'+view;
+  let prev=0;try{prev=Number(localStorage.getItem(throttleKey)||0)}catch{}
+  if(Date.now()-prev<60000){if(cached)renderModuleStatus(view,cached);else el('fp-status-output').textContent='Consulta limitada a uma por minuto neste módulo. Acompanhe a execução pelo GitHub.';return;}
+  if(busy)return;
+  busy=true;const id=++serial;btn.disabled=true;
+  try{localStorage.setItem(throttleKey,String(Date.now()))}catch{}
+  el('fp-status-output').textContent='Consultando auditoria e API...';el('fp-update-state').textContent='Consultando';
   try{
     const base=String(window.PBM_API_BASE||'').trim().replace(/\/+$/,'');
     if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(base))throw Error('URL da API inválida');
-    const r=await Promise.allSettled([fpFetchSafe(FP_REPORT_URL),fpFetchSafe(base+'/api/fp-values?q=dapagliflozina&uf=SP&page=1&size=10'),fpFetchSafe(base+'/api/health')]);
-    fpCached=r.map(x=>x.status==='fulfilled'?x.value:null);fpRender(...fpCached);
-  }catch(e){el('fp-status-output').textContent='Falha de consulta: '+e.message;}
-  finally{fpStatusBusy=false;btn.disabled=false;}
-});
+    const endpoint=view==='fp'?'/api/fp-values?q=dapagliflozina&uf=SP&page=1&size=10':configs[view].endpoint+(view==='monitor'?'':'?size=1');
+    const result=await Promise.allSettled([fetchStatus(RAW+config.file),fetchStatus(base+endpoint),fetchStatus(base+'/api/health'),fetchStatus(GH_API+config.workflow+'/runs?per_page=1')]);
+    const [report,live,health,runs]=result.map(x=>x.status==='fulfilled'?x.value:null);
+    const pack={report,live,health,run:runs?.workflow_runs?.[0],at:Date.now()};
+    statusCache.set(view,pack);
+    if(id===serial&&state.view===view){renderModuleStatus(view,pack);if(health&&live)void load();}
+  }catch(e){if(id===serial)el('fp-status-output').textContent='Falha de consulta: '+e.message;}
+  finally{busy=false;btn.disabled=false;}
+}
+el('fp-check-status').addEventListener('click',()=>void checkModuleStatus());
+el('fp-close-status').addEventListener('click',()=>{el('fp-status-panel').classList.add('hidden');el('fp-check-status').setAttribute('aria-expanded','false');serial++;el('fp-check-status').focus();});
 
-el('fp-close-status')?.addEventListener('click',()=>{el('fp-status-panel').classList.add('hidden');el('fp-check-status').setAttribute('aria-expanded','false');el('fp-check-status').focus();});
+await loadUser();await Promise.all([loadStatus(),loadPlatforms(),api('/api/registrations?size=100').then(x=>regCache.push(...x.items)).catch(()=>{})]);selectView('medicamentos');

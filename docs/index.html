@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Central PBM Cloud</title><link rel="stylesheet" href="./style.css?v=071"><script src="./config.js"></script><script type="module" src="./app.js?v=071"></script></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Central PBM Cloud</title><link rel="stylesheet" href="./style.css?v=080"><script src="./config.js"></script><script type="module" src="./app.js?v=080"></script></head>
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><div class="brand-mark">◈</div><div><b>Central PBM</b><small>GITHUB PAGES · VERSÃO 0.7.1</small></div></div>
+    <div class="brand"><div class="brand-mark">◈</div><div><b>Central PBM</b><small>GITHUB PAGES · VERSÃO 0.8.0</small></div></div>
     <div class="side-caption">CONSULTAS</div>
     <nav aria-label="Navegação principal" class="nav">
       <button class="nav-btn active" data-view="medicamentos">◇ <span>Medicamentos PBM</span></button>
@@ -23,17 +23,17 @@
       <section id="stats" class="stats" aria-label="Indicadores da base"><div class="stat"><span>Vínculos programa/plataforma</span><strong id="n-programs">—</strong></div><div class="stat"><span>Apresentações PBM</span><strong id="n-items">—</strong></div><div class="stat"><span>Cadastros documentados</span><strong id="n-links">—</strong></div><div class="stat"><span>Fontes monitoradas</span><strong id="n-sources">—</strong></div></section>
       <section class="contentpanel">
         <div class="panelheading"><div><div class="eyebrow" id="section-eyebrow">DIRETÓRIO PBM</div><h2 id="section-title">Programas e autorizadores</h2><p id="section-description">Relações documentadas, com fontes e período de referência.</p></div></div>
-        <div id="fp-row" class="fp-row hidden">
+        <div id="fp-row" class="fp-row">
           <div id="fp-tabs" class="fp-tabs hidden"><button class="btn primary" data-fp-mode="values">Valores de referência por UF</button><button class="btn subtle" data-fp-mode="products">Medicamentos / EAN</button></div>
-          <div id="fp-operations" class="fp-operations hidden" aria-label="Atualização da Farmácia Popular">
-            <a class="btn subtle" id="fp-force-update" href="https://github.com/atendimentopsenedois/central-pbm/actions/workflows/atualizar-farmacia-popular.yml" target="_blank" rel="noopener noreferrer" title="Atualização autenticada no GitHub: Run workflow → main">↻ Atualizar</a>
+          <div id="fp-operations" class="fp-operations hidden" aria-label="Atualização do módulo">
+            <a class="btn subtle" id="fp-force-update" href="https://github.com/atendimentopsenedois/central-pbm/actions/workflows/atualizar-farmacia-popular.yml" target="_blank" rel="noopener noreferrer" title="Atualizar dados e verificar fontes pelo GitHub Actions">↻ Atualizar</a>
             <button class="btn subtle" id="fp-check-status" type="button" aria-expanded="false" aria-controls="fp-status-panel">◷ Status</button>
-            <a class="fp-source" href="https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao" target="_blank" rel="noopener noreferrer">Fonte oficial ↗</a>
+            <a class="fp-source hidden" id="module-source" href="https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao" target="_blank" rel="noopener noreferrer">Fonte oficial ↗</a>
           </div>
         </div>
         <section id="fp-status-panel" class="fp-status-panel hidden" aria-label="Status da atualização">
           <div class="fp-status-line"><span id="fp-update-state" class="fp-ops-badge">Não verificado</span><button type="button" class="fp-close" id="fp-close-status" aria-label="Fechar status">×</button></div>
-          <div id="fp-status-output" role="status" aria-live="polite">Consultando status...</div>
+          <div id="fp-status-output" role="status" aria-live="polite">Consultando status...</div><div id="fp-status-actions" class="fp-status-actions"></div>
           <details class="fp-more"><summary>Detalhes e histórico</summary><div id="fp-audit-detail"></div></details>
         </section>
         <div class="toolbar"><label class="search"><span>⌕</span><input type="search" id="q" autocomplete="off" placeholder="Buscar programa, laboratório ou plataforma…" aria-label="Pesquisar registros"></label><label id="filter-wrap" class="filter"><span id="filter-label">Plataforma</span><select id="filter"><option value="todos">Todas</option></select></label><label id="uf-wrap" class="filter hidden"><span>UF</span><select id="uf"></select></label><button class="btn subtle" id="clear">Limpar</button></div>
