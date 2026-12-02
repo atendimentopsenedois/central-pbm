@@ -1,20 +1,34 @@
 #!/usr/bin/env python3
-"""Atualiza exclusivamente o valor oficial validado da dapagliflozina 10 mg."""
-import os,io,re,hashlib,json
-from urllib.parse import urlparse,urljoin
-from datetime import datetime,timezone
-import requests,pdfplumber
+"""Official FP full-annex synchronization; fail closed on unknown format or revision."""
+import os, io, re, hashlib, json, unicodedata
+from pathlib import Path
+from collections import Counter
+from urllib.parse import urlparse, urljoin
+from datetime import datetime, timezone, date
+import requests, pdfplumber
 from bs4 import BeautifulSoup
 
 INDEX="https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao"
-PDF="https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao/portaria-gmms-no-12-613-de-30-de-novembro-2026.pdf"
 UFS="AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split()
+MONTHS="janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
+REPORT=Path("fp-report.json")
+def utc(): return datetime.now(timezone.utc).isoformat()
+def clean(v): return re.sub(r"\s+", " ", str(v or "").strip()).lstrip(". ").strip()
+def norm(v):
+    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD",clean(v)).encode("ascii","ignore").decode().lower())
+def key(r): return (norm(r["item"]),norm(r["unit"]),norm(r["indication"]),r["uf"])
+def identity(r): return (norm(r["item"]),norm(r["unit"]),r["uf"])
+def report(state,**data):
+    result={"state":state,"checked_at":utc(),**data}
+    REPORT.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps({k:v for k,v in result.items() if k!="changes"},ensure_ascii=False))
+    return result
 def download(url,size):
     s=requests.Session()
     for _ in range(4):
         p=urlparse(url)
         if p.scheme!="https" or p.hostname!="www.gov.br" or p.username or p.password or p.port:raise RuntimeError("URL externa bloqueada")
-        r=s.get(url,timeout=(8,35),allow_redirects=False,stream=True,headers={"User-Agent":"CentralPBM/0.6.2 consulta oficial agendada"})
+        r=s.get(url,timeout=(8,35),allow_redirects=False,stream=True,headers={"User-Agent":"CentralPBM/0.7.0 consulta oficial agendada"})
         if r.status_code in (301,302,303,307,308):
             url=urljoin(url,r.headers["Location"]);r.close();continue
         if r.status_code!=200:raise RuntimeError("Fonte oficial HTTP "+str(r.status_code))
@@ -24,27 +38,70 @@ def download(url,size):
             if len(b)>size:raise RuntimeError("Resposta excedeu tamanho maximo")
         return bytes(b)
     raise RuntimeError("Redirecionamentos demais")
-def verify(html,pdf_bytes):
-    text=BeautifulSoup(html,"html.parser").get_text(" ",strip=True)
-    # Nunca reafirmar uma revisão conhecida se o índice oficial publicar ato posterior.
-    titles=[h.get_text(" ",strip=True) for h in BeautifulSoup(html,"html.parser").find_all(["h2","h3","a"])]
-    numbers=[]
-    for title in titles:
-        match=re.search(r"Portaria\s+GM\s*/\s*MS\s+N[º°o.]*\s*(\d{1,3}(?:\.\d{3})+|\d+)",title,re.I)
-        if match:numbers.append(int(match.group(1).replace(".","")))
-    if 12613 not in numbers:raise RuntimeError("Portaria nao aparece no indice oficial em formato reconhecido")
-    if any(n>12613 for n in numbers):raise RuntimeError("Nova portaria detectada; revisao automatica ainda nao homologada. Dados preservados.")
-    if not pdf_bytes.startswith(b"%PDF-"):raise RuntimeError("Fonte nao e PDF")
-    with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
-        if len(pdf.pages)<1 or len(pdf.pages)>4:raise RuntimeError("Formato oficial desconhecido")
-        t=re.sub(r"\s+"," "," ".join(p.extract_text() or "" for p in pdf.pages))
-    if not re.search(r"PORTARIA\s+GM/MS\s+N[º°o]*\s*12[.]?613",t,re.I):raise RuntimeError("Portaria nao confirmada")
-    if not re.search(r"1[ºo]?\s*de\s*dezembro\s*de\s*2026",t,re.I):raise RuntimeError("Vigencia nao confirmada")
-    found=list(re.finditer(r"Dapagliflozina\s+10\s*mg\s*\.?\s*1\s*\(um\)\s*comprimido\s*((?:\.?\s*\d{1,3},\d{2}\s*){27})",t,re.I))
-    if len(found)!=1:raise RuntimeError("Linha com 27 UFs nao encontrada")
-    vals=re.findall(r"\d{1,3},\d{2}",found[0].group(1))
-    if len(vals)!=27 or set(vals)!={"2,05"}:raise RuntimeError("Tabela nao confirmou R$ 2,05 nas 27 UFs")
-    return hashlib.sha256(pdf_bytes).hexdigest()
+
+def discover(html):
+    soup=BeautifulSoup(html,"html.parser")
+    found=[]
+    for h in soup.find_all(["h2","h3"]):
+        a=h.find("a",href=True)
+        if not a: continue
+        title=clean(a.get_text(" ",strip=True))
+        m=re.match(r"Portaria\s+GM\s*/\s*MS\s+N[º°o.]*\s*(\d[\d.]*)",title,re.I)
+        if m: found.append((int(m.group(1).replace(".","")),title,urljoin(INDEX+"/",a["href"])))
+    if not found: raise RuntimeError("Indice oficial sem portaria reconhecida")
+    number,title,url=found[0]
+    if number<12613: raise RuntimeError("Indice oficial anterior a revisao minima conhecida")
+    p=urlparse(url)
+    if p.scheme!="https" or p.hostname!="www.gov.br" or p.username or p.password or p.port or p.query or p.fragment:
+        raise RuntimeError("Documento oficial fora do formato homologado")
+    url=re.sub(r"/view/?$","",url)
+    if not url.lower().endswith(".pdf"):raise RuntimeError("Nova portaria nao publicada no formato PDF homologado; requer revisao")
+    return number,title,url
+def parse_table_rows(tables):
+    category=None; started=False; output=[]
+    for table in tables:
+        for raw in table:
+            if len(raw)!=29: continue
+            row=[clean(c) for c in raw]
+            if row[2:]==UFS:
+                started=True
+                category=row[0]
+                if not category:raise RuntimeError("Cabecalho sem indicacao")
+                continue
+            if not started: continue
+            money=[re.fullmatch(r"\d{1,5},\d{2}",v) is not None for v in row[2:]]
+            if not any(money): continue
+            if not all(money) or not row[0] or not row[1] or not category:
+                raise RuntimeError("Linha de valores incompleta ou ambigua")
+            for uf,val in zip(UFS,row[2:]):
+                cents=int(val.replace(",",""))
+                if not 0<cents<=10000000:raise RuntimeError("Valor fora do intervalo admissivel")
+                output.append({"item":row[0],"unit":row[1],"indication":category,"uf":uf,"cents":cents})
+    if len(output)<30*27 or len(output)>200*27 or len(output)%27 or len({key(r) for r in output})!=len(output):
+        raise RuntimeError("Anexo integral nao comprovado ou chaves duplicadas")
+    return output
+def extract(blob,number):
+    if not blob.startswith(b"%PDF-"):raise RuntimeError("Resposta nao e PDF")
+    with pdfplumber.open(io.BytesIO(blob)) as pdf:
+        if not 1<=len(pdf.pages)<=20:raise RuntimeError("Formato PDF nao homologado")
+        text=re.sub(r"\s+"," "," ".join(p.extract_text() or "" for p in pdf.pages))
+        tables=[t for p in pdf.pages for t in p.extract_tables()]
+    matches=list(re.finditer(r"PORTARIA\s+GM/MS\s+N[º°o.]*\s*(\d[\d.]*)",text,re.I))
+    header=next((m for m in matches if int(m.group(1).replace(".",""))==number),None)
+    if not header:raise RuntimeError("Numero da portaria divergente")
+    body=text[header.end():header.end()+4000]
+    if not re.search(r"Farm[aá]cia Popular",body,re.I) or not re.search(r"ANEXO\s+1",body,re.I):
+        raise RuntimeError("Escopo do anexo FP nao confirmado")
+    m=re.search(r"a partir de\s+(\d{1,2})[ºo°]?\s+de\s+([a-zç]+)\s+de\s+(\d{4})",body,re.I)
+    if not m:raise RuntimeError("Vigencia explicita nao reconhecida")
+    effective=date(int(m.group(3)),MONTHS.index(m.group(2).lower())+1,int(m.group(1)))
+    if effective>date.today():raise RuntimeError("Portaria ainda nao produz efeitos")
+    rows=parse_table_rows(tables)
+    dapa=[r for r in rows if norm(r["item"])=="dapagliflozina10mg"]
+    if len(dapa)!=27:raise RuntimeError("Anexo sem 27 UFs de dapagliflozina")
+    if number==12613 and (effective.isoformat()!="2026-12-01" or any(r["cents"]!=205 for r in dapa)):
+        raise RuntimeError("Portaria 12613 divergente da referencia oficial conferida")
+    return effective.isoformat(),rows
 class D1:
     def __init__(self):
         acc=os.environ["CLOUDFLARE_ACCOUNT_ID"];database=os.environ["CLOUDFLARE_D1_DATABASE_ID"]
@@ -61,48 +118,74 @@ class D1:
     def rows(self,sql):
         r=self.query(sql)
         return r[0].get("results",[]) if r else []
-def main():
+
+def plan(source,current,effective):
+    by_key={}; by_id={}
+    for r in current:
+        if key(r) in by_key: raise RuntimeError("Chave duplicada no D1")
+        by_key[key(r)]=r
+        by_id.setdefault(identity(r),[]).append(r)
+    counts=Counter(identity(r) for r in source)
+    matched=[]; missing=[]; newer=[]
+    for r in source:
+        d=by_key.get(key(r))
+        if d is None and counts[identity(r)]==1 and len(by_id.get(identity(r),[]))==1:
+            d=by_id[identity(r)][0]
+        if d is None:
+            missing.append({"item":r["item"],"unit":r["unit"],"uf":r["uf"]});continue
+        dt=str(d.get("dataset_date") or "")
+        if dt:
+            try:date.fromisoformat(dt)
+            except ValueError:raise RuntimeError("Data de referencia D1 fora do padrao ISO")
+        if dt>effective:
+            newer.append({"item":d["item"],"uf":d["uf"]});continue
+        matched.append({"item":d["item"],"unit":d["unit"],"indication":d["indication"],"uf":d["uf"],"old":int(d["cents"]),"new":r["cents"],"old_date":dt})
+    if len([r for r in matched if norm(r["item"])=="dapagliflozina10mg"])!=27:
+        raise RuntimeError("Dapagliflozina sem correspondencia integral no D1")
+    if len({key(r) for r in matched})!=len(matched):raise RuntimeError("Mapeamento duplicado")
+    return matched,missing,newer
+def execute():
     db=D1()
     db.query("CREATE TABLE IF NOT EXISTS fp_sync_checks(id INTEGER PRIMARY KEY AUTOINCREMENT,checked_at TEXT NOT NULL,revision TEXT NOT NULL,result TEXT NOT NULL,details TEXT DEFAULT '')")
     prev=db.rows("SELECT checked_at FROM fp_sync_checks ORDER BY id DESC LIMIT 1")
     if prev:
-        try:
-            last=datetime.fromisoformat(prev[0]["checked_at"].replace("Z","+00:00"))
-            if (datetime.now(timezone.utc)-last).total_seconds()<1800:
-                print("RESULTADO: limite de 30 minutos, nenhuma nova chamada externa");return
-        except (ValueError,TypeError):raise RuntimeError("Data de auditoria invalida; coleta bloqueada")
-    # Registrar ANTES de consultar o Ministério: inclusive falhas e cancelamentos respeitam o intervalo.
-    start=datetime.now(timezone.utc).isoformat()
+        last=datetime.fromisoformat(prev[0]["checked_at"].replace("Z","+00:00"))
+        if (datetime.now(timezone.utc)-last).total_seconds()<1800:
+            report("limitado",message="Intervalo minimo de 30 minutos; sem chamadas a fonte oficial");return
+    start=utc()
     db.query("INSERT INTO fp_sync_checks(checked_at,revision,result,details) VALUES (?,?,?,?)",[start,"pendente","em_execucao","Coleta iniciada"])
     try:
-        sha=verify(download(INDEX,1200000),download(PDF,2500000))
-        import_verified(db,sha,start)
+        number,title,url=discover(download(INDEX,2000000))
+        blob=download(url,6000000)
+        effective,source=extract(blob,number)
+        rev=str(number)+"-"+hashlib.sha256(blob).hexdigest()[:24]
+        current=db.rows("SELECT item,unit,indication,uf,cents,dataset_date FROM fp_reference_values")
+        matched,missing,newer=plan(source,current,effective)
+        changes=[r for r in matched if r["old"]!=r["new"]]
+        db.query("CREATE TABLE IF NOT EXISTS fp_sync_history_v2(revision TEXT NOT NULL,item TEXT NOT NULL,unit TEXT NOT NULL,indication TEXT NOT NULL,uf TEXT NOT NULL,old_cents INTEGER NOT NULL,new_cents INTEGER NOT NULL,source_url TEXT NOT NULL,changed_at TEXT NOT NULL,PRIMARY KEY(revision,item,unit,indication,uf))")
+        db.query("CREATE TABLE IF NOT EXISTS fp_sync_guard(id INTEGER PRIMARY KEY CHECK(id=1),ok INTEGER NOT NULL CHECK(ok=1))")
+        if changes:
+            # Guard + history + updates in one D1 batch. Match exact existing keys and old values.
+            payload=json.dumps(changes,ensure_ascii=False,separators=(",",":"))
+            join="d.item=json_extract(j.value,'$.item') AND d.unit=json_extract(j.value,'$.unit') AND d.indication IS json_extract(j.value,'$.indication') AND d.uf=json_extract(j.value,'$.uf') AND d.cents=json_extract(j.value,'$.old') AND coalesce(d.dataset_date,'')=json_extract(j.value,'$.old_date')"
+            ops=[
+              {"sql":"INSERT OR REPLACE INTO fp_sync_guard(id,ok) SELECT 1,CASE WHEN COUNT(*)=CAST(? AS INTEGER) THEN 1 ELSE 0 END FROM fp_reference_values d JOIN json_each(?) j ON "+join,"params":[str(len(changes)),payload]},
+              {"sql":"INSERT OR IGNORE INTO fp_sync_history_v2(revision,item,unit,indication,uf,old_cents,new_cents,source_url,changed_at) SELECT ?,d.item,d.unit,d.indication,d.uf,d.cents,json_extract(j.value,'$.new'),?,? FROM fp_reference_values d JOIN json_each(?) j ON "+join,"params":[rev,url,start,payload]},
+              {"sql":"UPDATE fp_reference_values AS d SET cents=json_extract(j.value,'$.new'),dataset_date=?,source_url=?,loaded_at=? FROM json_each(?) j WHERE "+join,"params":[effective,url,start,payload]}
+            ]
+            db.query(batch=ops)
+        after={key(r):int(r["cents"]) for r in db.rows("SELECT item,unit,indication,uf,cents FROM fp_reference_values")}
+        if any(after.get(key(r))!=r["new"] for r in matched):raise RuntimeError("Verificacao D1 posterior divergente")
+        state="parcial" if missing or newer else "importado" if changes else "sem_mudanca"
+        db.query("UPDATE fp_sync_checks SET revision=?,result=?,details=? WHERE checked_at=? AND result='em_execucao'",[rev,state,f"{len(changes)} alterados; {len(matched)} verificados; {len(missing)} sem correspondencia; {len(newer)} mais recentes",start])
+        report(state,revision=rev,document=title,source_url=url,effective=effective,source_records=len(source),verified=len(matched),changed=len(changes),unmatched=len(missing),newer=len(newer),missing_examples=missing[:20],changes=changes[:150],dapagliflozina_sp=next(r["new"] for r in matched if norm(r["item"])=="dapagliflozina10mg" and r["uf"]=="SP"))
     except Exception:
         try:db.query("UPDATE fp_sync_checks SET result='falha',details='Coleta ou validacao nao concluida; conferir logs' WHERE checked_at=? AND result='em_execucao'",[start])
         except Exception:pass
         raise
-def import_verified(db,sha,start):
-    rev="12613-"+sha[:24]
-    db.query("CREATE TABLE IF NOT EXISTS fp_sync_history(revision TEXT NOT NULL,item TEXT NOT NULL,unit TEXT NOT NULL,uf TEXT NOT NULL,old_cents INTEGER NOT NULL,new_cents INTEGER NOT NULL,source_url TEXT NOT NULL,changed_at TEXT NOT NULL,PRIMARY KEY(revision,item,unit,uf))")
-    rows=db.rows("SELECT item,unit,uf,cents,dataset_date FROM fp_reference_values WHERE lower(item) LIKE '%dapagliflozina%'")
-    if len(rows)!=27 or {x["uf"] for x in rows}!=set(UFS):raise RuntimeError("D1 nao possui 27 UFs unicas de dapagliflozina")
-    if len({(x["item"],x["unit"]) for x in rows})!=1 or any(int(x["cents"]) not in (205,257) or not re.fullmatch(r"\s*dapagliflozina\s+10\s*mg\s*",str(x["item"]),re.I) or not re.fullmatch(r"\s*1\s*(?:\(um\)\s*)?comprimido\s*",str(x["unit"]),re.I) for x in rows):raise RuntimeError("Valores ou apresentacao inesperados")
-    if any((x.get("dataset_date") or "")>"2026-12-01" for x in rows):raise RuntimeError("Registro mais recente encontrado, abortando")
-    now=datetime.now(timezone.utc).isoformat();ops=[];count=0
-    for x in rows:
-        if int(x["cents"])==205:continue
-        count+=1
-        ops.extend([
-         {"sql":"INSERT OR IGNORE INTO fp_sync_history(revision,item,unit,uf,old_cents,new_cents,source_url,changed_at) VALUES (?,?,?,?,?,?,?,?)","params":[rev,x["item"],x["unit"],x["uf"],"257","205",PDF,now]},
-         {"sql":"UPDATE fp_reference_values SET cents=205,source_url=?,dataset_date=?,loaded_at=? WHERE item=? AND unit=? AND uf=? AND cents=257","params":[PDF,"2026-12-01",now,x["item"],x["unit"],x["uf"]]}
-        ])
-    state="importado" if count else "sem_mudanca"
-    if ops:db.query(batch=ops)
-    res=db.rows("SELECT COUNT(*) AS n,MIN(cents) AS lo,MAX(cents) AS hi FROM fp_reference_values WHERE lower(item) LIKE '%dapagliflozina%'")[0]
-    if int(res["n"])!=27 or int(res["lo"])!=205 or int(res["hi"])!=205:raise RuntimeError("Conferencia posterior falhou")
-    db.query("UPDATE fp_sync_checks SET revision=?,result=?,details=? WHERE checked_at=? AND result='em_execucao'",[rev,state,str(count)+" UFs atualizadas; 27 conferidas",start])
-    print("RESULTADO",json.dumps({"estado":state,"revisao":rev,"ufs_alteradas":count,"valor_centavos":205},ensure_ascii=False))
 if __name__=="__main__":
-    try:main()
+    try:execute()
     except Exception as e:
-        print("ATUALIZACAO BLOQUEADA:",str(e));raise SystemExit(1)
+        # Avoid printing credentials or HTTP bodies.
+        report("falha",message=str(e)[:250] if isinstance(e,RuntimeError) else type(e).__name__)
+        raise SystemExit(1)

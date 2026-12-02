@@ -1,9 +1,16 @@
-name: Atualizar Farmacia Popular - Ministerio da Saude
+name: Atualizar e validar Central PBM
 
 on:
   workflow_dispatch:
   schedule:
     - cron: '17 9,21 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/atualizar-farmacia-popular.yml'
+      - 'scripts/fp_sync_official.py'
+      - 'scripts/central_pbm_validate.py'
+      - 'tests/test_fp_sync.py'
 
 permissions:
   contents: read
@@ -15,27 +22,80 @@ concurrency:
 jobs:
   atualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
-      - name: Obter codigo
-        uses: actions/checkout@v4
-      - name: Preparar Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Instalar dependencias
         run: python -m pip install -r requirements-fp.txt
-      - name: Verificar sintaxe do sincronizador
-        run: python -m py_compile scripts/fp_sync_official.py
-      - name: Consultar fonte oficial e atualizar D1
+      - name: Validar importador
+        id: tests
+        run: |
+          python -m py_compile scripts/fp_sync_official.py scripts/central_pbm_validate.py
+          python -m unittest discover -s tests -v
+      - name: Importar tabela oficial Farmacia Popular
+        id: fp
+        continue-on-error: true
         env:
           CLOUDFLARE_FP_D1_TOKEN: ${{ secrets.CLOUDFLARE_FP_D1_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
-        shell: bash
+        run: python scripts/fp_sync_official.py
+      - name: Validar APIs e catalogos
+        if: always()
+        id: validate
+        env:
+          PBM_API_URL: ${{ vars.PBM_API_URL }}
+          PBM_SYNC_TOKEN: ${{ secrets.PBM_SYNC_TOKEN }}
+          TEST_RESULT: ${{ steps.tests.outcome }}
+          FP_RESULT: ${{ steps.fp.outcome }}
+          RUN_EVENT: ${{ github.event_name }}
+        run: python scripts/central_pbm_validate.py
+      - name: Guardar relatorio consolidado
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: central-pbm-auditoria
+          path: |
+            central-pbm-report.json
+            fp-report.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Sinalizar pendencias
+        if: always()
         run: |
-          set -euo pipefail
-          test -n "$CLOUDFLARE_FP_D1_TOKEN" || { echo 'Configure Secret CLOUDFLARE_FP_D1_TOKEN'; exit 1; }
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo 'Configure Variable CLOUDFLARE_ACCOUNT_ID'; exit 1; }
-          test -n "$CLOUDFLARE_D1_DATABASE_ID" || { echo 'Configure Variable CLOUDFLARE_D1_DATABASE_ID'; exit 1; }
-          python scripts/fp_sync_official.py
+          test "${{ steps.tests.outcome }}" = success
+          test "${{ steps.fp.outcome }}" = success
+          test "${{ steps.validate.outcome }}" = success
+  publicar:
+    if: always()
+    needs: atualizar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: central-pbm-auditoria
+          path: .audit
+      - name: Publicar status e manter historico de 30 execucoes
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('docs/data/status-atualizacao.json')
+          r=json.loads(pathlib.Path('.audit/central-pbm-report.json').read_text())
+          old=json.loads(p.read_text()) if p.exists() else {'history':[]}
+          history=[r]+[x for x in old.get('history',[]) if x.get('run_id')!=r.get('run_id')]
+          p.write_text(json.dumps({'schema':1,'latest':r,'history':history[:30]},ensure_ascii=False,indent=2)+'\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/status-atualizacao.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Atualizar auditoria Central PBM [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main

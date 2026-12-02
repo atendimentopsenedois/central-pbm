@@ -61,52 +61,50 @@ const uf=el('uf');for(const x of 'AC AL AP AM BA CE DF ES GO MA MG MS MT PA PB P
 await loadUser();await Promise.all([loadStatus(),loadPlatforms(),api('/api/registrations?size=100').then(x=>regCache.push(...x.items)).catch(()=>{})]);selectView('medicamentos');
 
 
-/* Farmácia Popular: painel de status somente leitura.
-   Não possui token, endpoint de escrita ou acionamento público. */
-const FP_ACTIONS_URL='https://api.github.com/repos/atendimentopsenedois/central-pbm/actions/workflows/atualizar-farmacia-popular.yml/runs?per_page=1';
-const FP_MIN_INTERVAL_MS=60000;
-let fpLastStatusAt=0, fpStatusBusy=false;
-function fpStatusText(msg){const e=el('fp-status-output');if(e)e.textContent=msg;}
-async function fpFetchSafe(url,limitMs=12000){
-  const ctl=new AbortController();const tid=setTimeout(()=>ctl.abort(),limitMs);
-  try{const res=await fetch(url,{signal:ctl.signal,cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
-    if(!res.ok)throw Error('HTTP '+res.status);
-    return await res.json();
-  }finally{clearTimeout(tid)}
+
+/* Central PBM: status publico de auditoria, sem credenciais ou escrita. */
+const FP_REPORT_URL='https://raw.githubusercontent.com/atendimentopsenedois/central-pbm/main/docs/data/status-atualizacao.json';
+const FP_RUNS_URL='https://github.com/atendimentopsenedois/central-pbm/actions/workflows/atualizar-farmacia-popular.yml';
+let fpLastStatusAt=0,fpStatusBusy=false,fpCached=null;
+const fpLabels={validado_escopo:'Validação do escopo concluída',pendencias:'Pendências na validação',importado:'Importado',sem_mudanca:'Sem alteração',parcial:'Importação parcial',falha:'Falha',limitado:'Intervalo mínimo',disponivel:'Disponível',confirmado:'Confirmado',nao_confirmado:'Não confirmado',sem_dados_aprovados:'Sem dados PBM aprovados',somente_manual:'Importação PBM somente manual',bloqueado:'Bloqueado',nao_executado:'Não executado'};
+function fpLabel(x){return fpLabels[x]||String(x||'Não verificado');}
+async function fpFetchSafe(url){
+  const ctl=new AbortController(),tid=setTimeout(()=>ctl.abort(),12000);
+  try{const r=await fetch(url,{signal:ctl.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}
+  finally{clearTimeout(tid);}
 }
-el('fp-check-status')?.addEventListener('click',async ()=>{
+const fpMoney=c=>typeof c==='number'?(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'não confirmado';
+function fpRender(report,live,health){
+  const badge=el('fp-update-state'),out=el('fp-status-output'),detail=el('fp-audit-detail');
+  const latest=report?.latest,fp=latest?.fp||{};
+  const current=live?.items?.find(x=>x.uf==='SP'&&slug(x.item)==='dapagliflozina10mg');
+  const working=health?.db==='vinculado'&&health?.schema==='ok';
+  const agrees=current&&typeof fp.dapagliflozina_sp==='number'&&current.cents===fp.dapagliflozina_sp;
+  badge.textContent=latest?(latest.state==='validado_escopo'&&working&&agrees?'Escopo validado':'Verificar pendências'):'Auditoria ainda não publicada';
+  out.textContent='API/D1: '+(working?'Disponível':'Não confirmado')+' | Dapagliflozina SP (banco): '+fpMoney(current?.cents)+' | Auditoria: '+fpLabel(latest?.state)+' | '+fmtDate(latest?.checked_at);
+  detail.replaceChildren();
+  if(!latest){detail.append(create('p','muted','Nenhum relatório consolidado acessível. Consulte a execução no GitHub.'));return;}
+  detail.append(create('p','','Farmácia Popular: '+fpLabel(fp.state)+' · '+(fp.verified??0)+' registros verificados · '+(fp.changed??0)+' alterações · '+(fp.unmatched??0)+' sem correspondência · '+(fp.newer??0)+' mais recentes preservados.'));
+  if(fp.document)detail.append(create('p','','Documento: '+fp.document+' | Vigência: '+(fp.effective||'não confirmada')));
+  if(fp.message)detail.append(create('p','muted',fp.message));
+  const labels={health:'Saúde API / D1',programas:'Programas',medicamentos_pbm:'Medicamentos PBM',cadastros:'Cadastros',catalogo_geral:'Catálogo geral',fp_ean:'Farmácia Popular / EAN',monitor:'Fontes',fp_api:'Conferência do valor via API',pbm_import:'Importação PBM'};
+  const ul=create('ul');for(const [k,v] of Object.entries(latest.checks||{})){ul.append(create('li','',(labels[k]||k)+': '+fpLabel(v.state)+(typeof v.total==='number'?' ('+v.total+' registros)':'')));}detail.append(ul);
+  if(fp.changes?.length){const d=create('details');d.append(create('summary','','Alterações verificadas ('+fp.changes.length+' exibidas)'));const list=create('ul');for(const x of fp.changes){list.append(create('li','',x.item+' · '+x.uf+': '+fpMoney(x.old)+' → '+fpMoney(x.new)));}d.append(list);detail.append(d);}
+  const hist=create('details');hist.append(create('summary','','Histórico das últimas execuções'));const list=create('ul');
+  for(const r of (report.history||[]).slice(0,30)){const li=create('li','',fmtDate(r.checked_at)+' · '+fpLabel(r.state)+' · FP: '+fpLabel(r.fp?.state)+' ');if(/^\d+$/.test(String(r.run_id))){const link=create('a','btn-link','Execução ↗');link.href='https://github.com/atendimentopsenedois/central-pbm/actions/runs/'+r.run_id;link.target='_blank';link.rel='noopener noreferrer';li.append(link);}list.append(li);}hist.append(list);detail.append(hist);
+}
+el('fp-check-status')?.addEventListener('click',async()=>{
   if(fpStatusBusy)return;
-  const now=Date.now();
-  if(now-fpLastStatusAt<FP_MIN_INTERVAL_MS){fpStatusText('Consulta limitada a uma por minuto. Use os dados da verificação anterior e tente novamente depois.');return;}
-  fpStatusBusy=true;fpLastStatusAt=now;const btn=el('fp-check-status');btn.disabled=true;
-  const badge=el('fp-update-state');badge.textContent='Verificando';
-  fpStatusText('Verificando GitHub Actions, saúde da API e valor de referência no D1...');
+  let prior=fpLastStatusAt;try{prior=Math.max(prior,Number(localStorage.getItem('central-pbm-status-last')||0));}catch{}
+  if(Date.now()-prior<60000){if(fpCached)fpRender(...fpCached);else el('fp-status-output').textContent='Consulta limitada a uma por minuto neste navegador. A execução pode ser acompanhada no GitHub.';return;}
+  fpStatusBusy=true;fpLastStatusAt=Date.now();try{localStorage.setItem('central-pbm-status-last',String(fpLastStatusAt));}catch{}
+  const btn=el('fp-check-status');btn.disabled=true;
+  el('fp-status-output').textContent='Consultando auditoria publicada e dados reais da API...';
   try{
     const base=String(window.PBM_API_BASE||'').trim().replace(/\/+$/,'');
-    if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(base))throw Error('URL da API inválida em config.js');
-    const queries=await Promise.allSettled([
-      fpFetchSafe(FP_ACTIONS_URL),
-      fpFetchSafe(base+'/api/health'),
-      fpFetchSafe(base+'/api/fp-values?q=dapagliflozina&uf=SP&page=1&size=30')
-    ]);
-    const run=queries[0].status==='fulfilled'?queries[0].value.workflow_runs?.[0]:null;
-    const health=queries[1].status==='fulfilled'?queries[1].value:null;
-    const catalog=queries[2].status==='fulfilled'?queries[2].value:null;
-    const errors=queries.map((x,i)=>x.status==='rejected'?['GitHub Actions','API','Valores FP'][i]+': '+x.reason.message:'').filter(Boolean);
-    const working=health?.db==='vinculado' && health?.schema==='ok';
-    const rows=Array.isArray(catalog?.items)?catalog.items:[];
-    const dapa=rows.find(x=>/dapagliflozina/i.test(String(x.item||'')) && String(x.uf)==='SP');
-    const price=dapa?Number(dapa.cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'Não localizado';
-    const runLabel=run?(run.status==='completed'?(run.conclusion==='success'?'Sucesso':'Falha ('+run.conclusion+')'):'Em andamento ('+run.status+')'):'Sem execução registrada';
-    const date=run?.created_at?new Date(run.created_at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'Não informada';
-    const oldValue=dapa&&Number(dapa.cents)!==205;
-    badge.textContent=errors.length?'Indisponibilidade parcial':!working?'API indisponível':oldValue?'Valor desatualizado':run?.conclusion==='success'?'Execução OK':'Verificação necessária';
-    fpStatusText('GitHub Actions: '+runLabel+' — '+date+' | API/D1: '+(working?'Disponível':'Indisponível ou não verificada')+
-      ' | Dapagliflozina 10 mg/SP: '+price+(dapa?' (referência '+String(dapa.dataset_date||'não informada')+')':'')+
-      (oldValue?' | Atenção: não corresponde a R$ 2,05 da Portaria 12.613/2026.':'')+
-      (errors.length?' | Erros: '+errors.join('; '):'')+
-      ' | Execução verde não comprova importação: confira a revisão e a data dos dados no D1.');
-  }catch(e){badge.textContent='Falha na consulta';fpStatusText('Não foi possível concluir a verificação: '+e.message);}
+    if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(base))throw Error('URL da API inválida');
+    const r=await Promise.allSettled([fpFetchSafe(FP_REPORT_URL),fpFetchSafe(base+'/api/fp-values?q=dapagliflozina&uf=SP&page=1&size=10'),fpFetchSafe(base+'/api/health')]);
+    fpCached=r.map(x=>x.status==='fulfilled'?x.value:null);fpRender(...fpCached);
+  }catch(e){el('fp-status-output').textContent='Falha de consulta: '+e.message;}
   finally{fpStatusBusy=false;btn.disabled=false;}
 });
-
