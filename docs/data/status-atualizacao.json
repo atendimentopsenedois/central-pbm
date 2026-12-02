@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "latest": {
-    "run_id": "46954700431",
-    "checked_at": "2026-12-02T19:41:08.649353+00:00",
+    "run_id": "46960739183",
+    "checked_at": "2026-12-02T20:12:51.125558+00:00",
     "state": "pendencias",
     "tests": "success",
     "fp": {
       "state": "configuracao_pendente",
-      "checked_at": "2026-12-02T19:41:04.036071+00:00",
+      "checked_at": "2026-12-02T20:12:48.673488+00:00",
       "message": "Configurar no GitHub Actions: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_FP_D1_TOKEN"
     },
     "checks": {
@@ -58,6 +58,63 @@
     }
   },
   "history": [
+    {
+      "run_id": "46960739183",
+      "checked_at": "2026-12-02T20:12:51.125558+00:00",
+      "state": "pendencias",
+      "tests": "success",
+      "fp": {
+        "state": "configuracao_pendente",
+        "checked_at": "2026-12-02T20:12:48.673488+00:00",
+        "message": "Configurar no GitHub Actions: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_FP_D1_TOKEN"
+      },
+      "checks": {
+        "pbm_import": {
+          "state": "sem_dados_aprovados",
+          "message": "Nenhum cadastro revisado para importar; nao comprova atualizacao comercial"
+        },
+        "health": {
+          "state": "disponivel",
+          "http": 200
+        },
+        "programas": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 77
+        },
+        "medicamentos_pbm": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 63
+        },
+        "cadastros": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 14
+        },
+        "catalogo_geral": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 0
+        },
+        "fp_ean": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 84
+        },
+        "monitor": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 19
+        },
+        "fp_api": {
+          "state": "nao_confirmado",
+          "http": 200,
+          "cents": 257,
+          "dataset_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        }
+      }
+    },
     {
       "run_id": "46954700431",
       "checked_at": "2026-12-02T19:41:08.649353+00:00",
