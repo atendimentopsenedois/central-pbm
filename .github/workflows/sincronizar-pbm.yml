@@ -1,1 +1,54 @@
+name: Sincronizar PBM aprovado
 
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sincronizar-pbm-aprovado
+  cancel-in-progress: false
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validar configuracao
+        env:
+          API: ${{ vars.PBM_API_URL }}
+          TOKEN: ${{ secrets.PBM_SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$API" || { echo 'Falta PBM_API_URL (Actions variable).'; exit 1; }
+          test -n "$TOKEN" || { echo 'Falta PBM_SYNC_TOKEN (Actions secret).'; exit 1; }
+          [[ "$API" =~ ^https://[A-Za-z0-9.-]+\.workers\.dev/?$ ]] || { echo 'PBM_API_URL precisa ser uma URL workers.dev HTTPS sem caminho.'; exit 1; }
+          [[ "${#TOKEN}" -ge 32 ]] || { echo 'PBM_SYNC_TOKEN precisa ter pelo menos 32 caracteres.'; exit 1; }
+      - name: Solicitar importacao revisada ao Worker
+        env:
+          API: ${{ vars.PBM_API_URL }}
+          TOKEN: ${{ secrets.PBM_SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          code=$(curl --silent --show-error --max-time 70 --retry 0 \
+            -o /tmp/pbm_sync_result.json -w '%{http_code}' \
+            -H 'Content-Type: application/json' \
+            -H "X-PBM-Sync-Token: ${TOKEN}" \
+            -X POST "${API%/}/api/admin/sync-approved")
+          export HTTP_CODE="$code"
+          python3 - <<'PY'
+          import json, os, pathlib, sys
+          p=pathlib.Path('/tmp/pbm_sync_result.json')
+          try:
+              r=json.loads(p.read_text(encoding='utf-8'))
+          except (ValueError, OSError) as e:
+              print('Resposta da API nao e um JSON valido: ', e)
+              sys.exit(1)
+          for k in ('ok','changed','revision','items','programs','empty','imported_at','checked_at'):
+              print(f'{k}: {r.get(k)}')
+          if os.environ['HTTP_CODE'] != '200' or r.get('ok') is not True:
+              print('Sincronizacao recusada. Veja logs do Worker; os dados anteriores devem ser preservados.')
+              sys.exit(1)
+          PY
