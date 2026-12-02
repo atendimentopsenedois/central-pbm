@@ -2,13 +2,268 @@
   "schema": 1,
   "latest": {
     "run_id": "46960739183",
-    "checked_at": "2026-12-02T20:20:16.965260+00:00",
+    "checked_at": "2026-12-02T20:22:30.820725+00:00",
     "state": "pendencias",
     "tests": "success",
     "fp": {
-      "state": "configuracao_pendente",
-      "checked_at": "2026-12-02T20:20:13.786999+00:00",
-      "message": "Configurar no GitHub Actions: CLOUDFLARE_FP_D1_TOKEN"
+      "state": "parcial",
+      "checked_at": "2026-12-02T20:22:28.384889+00:00",
+      "revision": "12613-0a0fe161e04b2f5c4bd287cf",
+      "document": "Portaria GM/MS Nº 12.613, de 30 de novembro 2026",
+      "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao/portaria-gmms-no-12-613-de-30-de-novembro-2026.pdf/@@download/file",
+      "effective": "2026-12-01",
+      "source_records": 27,
+      "verified": 27,
+      "changed": 27,
+      "unmatched": 0,
+      "newer": 0,
+      "missing_examples": [],
+      "changes": [
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "AC",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "AL",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "AM",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "AP",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "BA",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "CE",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "DF",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "ES",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "GO",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "MA",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "MG",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "MS",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "MT",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "PA",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "PB",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "PE",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "PI",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "PR",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "RJ",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "RN",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "RO",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "RR",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "RS",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "SC",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "SE",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "SP",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        },
+        {
+          "item": "Dapagliflozina 10 mg",
+          "unit": "1 (um) comprimido",
+          "indication": "Diabetes mellitus associada a doença cardiovascular",
+          "uf": "TO",
+          "old": 257,
+          "new": 205,
+          "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        }
+      ],
+      "dapagliflozina_sp": 205
     },
     "checks": {
       "pbm_import": {
@@ -50,23 +305,278 @@
         "total": 19
       },
       "fp_api": {
-        "state": "nao_confirmado",
+        "state": "confirmado",
         "http": 200,
-        "cents": 257,
-        "dataset_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        "cents": 205,
+        "dataset_date": "2026-12-01"
       }
     }
   },
   "history": [
     {
       "run_id": "46960739183",
-      "checked_at": "2026-12-02T20:20:16.965260+00:00",
+      "checked_at": "2026-12-02T20:22:30.820725+00:00",
       "state": "pendencias",
       "tests": "success",
       "fp": {
-        "state": "configuracao_pendente",
-        "checked_at": "2026-12-02T20:20:13.786999+00:00",
-        "message": "Configurar no GitHub Actions: CLOUDFLARE_FP_D1_TOKEN"
+        "state": "parcial",
+        "checked_at": "2026-12-02T20:22:28.384889+00:00",
+        "revision": "12613-0a0fe161e04b2f5c4bd287cf",
+        "document": "Portaria GM/MS Nº 12.613, de 30 de novembro 2026",
+        "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao/portaria-gmms-no-12-613-de-30-de-novembro-2026.pdf/@@download/file",
+        "effective": "2026-12-01",
+        "source_records": 27,
+        "verified": 27,
+        "changed": 27,
+        "unmatched": 0,
+        "newer": 0,
+        "missing_examples": [],
+        "changes": [
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "AC",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "AL",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "AM",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "AP",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "BA",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "CE",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "DF",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "ES",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "GO",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "MA",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "MG",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "MS",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "MT",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "PA",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "PB",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "PE",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "PI",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "PR",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "RJ",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "RN",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "RO",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "RR",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "RS",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "SC",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "SE",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "SP",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          },
+          {
+            "item": "Dapagliflozina 10 mg",
+            "unit": "1 (um) comprimido",
+            "indication": "Diabetes mellitus associada a doença cardiovascular",
+            "uf": "TO",
+            "old": 257,
+            "new": 205,
+            "old_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          }
+        ],
+        "dapagliflozina_sp": 205
       },
       "checks": {
         "pbm_import": {
@@ -108,10 +618,10 @@
           "total": 19
         },
         "fp_api": {
-          "state": "nao_confirmado",
+          "state": "confirmado",
           "http": 200,
-          "cents": 257,
-          "dataset_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+          "cents": 205,
+          "dataset_date": "2026-12-01"
         }
       }
     },
