@@ -3,7 +3,7 @@
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><div class="brand-mark">◈</div><div><b>Central PBM</b><small>GITHUB PAGES · VERSÃO 0.5.2.1</small></div></div>
+    <div class="brand"><div class="brand-mark">◈</div><div><b>Central PBM</b><small>GITHUB PAGES · VERSÃO 0.6.1</small></div></div>
     <div class="side-caption">CONSULTAS</div>
     <nav aria-label="Navegação principal" class="nav">
       <button class="nav-btn active" data-view="medicamentos">◇ <span>Medicamentos PBM</span></button>
@@ -24,6 +24,16 @@
       <section class="contentpanel">
         <div class="panelheading"><div><div class="eyebrow" id="section-eyebrow">DIRETÓRIO PBM</div><h2 id="section-title">Programas e autorizadores</h2><p id="section-description">Relações documentadas, com fontes e período de referência.</p></div></div>
         <div id="fp-tabs" class="fp-tabs hidden"><button class="btn primary" data-fp-mode="values">Valores de referência por UF</button><button class="btn subtle" data-fp-mode="products">Medicamentos / EAN</button></div>
+        <section id="fp-operations" class="fp-operations hidden" aria-label="Atualizações da Farmácia Popular">
+          <div class="fp-ops-head"><div><strong>Atualização oficial da Farmácia Popular</strong><small>Fonte: Ministério da Saúde · A atualização exige login de administrador no GitHub</small></div><span class="fp-ops-badge" id="fp-update-state">Não verificado</span></div>
+          <div class="fp-ops-actions">
+            <a class="btn primary" id="fp-force-update" href="https://github.com/atendimentopsenedois/central-pbm/actions/workflows/atualizar-farmacia-popular.yml" target="_blank" rel="noopener noreferrer">↻ Forçar atualização</a>
+            <button class="btn subtle" id="fp-check-status" type="button">◷ Status da atualização</button>
+            <a class="btn subtle" href="https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao" target="_blank" rel="noopener noreferrer">Fonte oficial ↗</a>
+          </div>
+          <p class="fp-ops-hint">Para forçar, faça login no GitHub e use Run workflow → main. É proibido disparar coleta diretamente pela página pública. Status: consulta limitada e somente leitura.</p>
+          <div id="fp-status-output" class="fp-status-output" role="status" aria-live="polite">Clique em “Status da atualização” para verificar a execução, a API e o valor de referência da dapagliflozina.</div>
+        </section>
         <div class="toolbar"><label class="search"><span>⌕</span><input type="search" id="q" autocomplete="off" placeholder="Buscar programa, laboratório ou plataforma…" aria-label="Pesquisar registros"></label><label id="filter-wrap" class="filter"><span id="filter-label">Plataforma</span><select id="filter"><option value="todos">Todas</option></select></label><label id="uf-wrap" class="filter hidden"><span>UF</span><select id="uf"></select></label><button class="btn subtle" id="clear">Limpar</button></div>
         <div id="notice" class="notice" role="status"></div>
         <div class="resultheader"><span><strong id="total">—</strong> registros</span><span id="meta"></span></div>
