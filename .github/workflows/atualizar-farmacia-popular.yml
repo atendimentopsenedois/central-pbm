@@ -42,7 +42,10 @@ jobs:
           CLOUDFLARE_FP_D1_TOKEN: ${{ secrets.CLOUDFLARE_FP_D1_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID || secrets.CLOUDFLARE_D1_DATABASE_ID }}
-        run: python scripts/fp_sync_official.py
+        run: |
+          if [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo 'Account ID: recebido'; else echo 'Account ID: ausente'; fi
+          if [ -n "$CLOUDFLARE_FP_D1_TOKEN" ]; then echo 'Token D1: recebido (valor protegido)'; else echo 'Token D1: ausente'; fi
+          python scripts/fp_sync_official.py
       - name: Validar APIs e catalogos
         if: always()
         id: validate
@@ -57,7 +60,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: central-pbm-auditoria
+          name: central-pbm-auditoria-${{ github.run_attempt }}
           path: |
             central-pbm-report.json
             fp-report.json
@@ -78,9 +81,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/download-artifact@v4
         with:
-          name: central-pbm-auditoria
+          name: central-pbm-auditoria-${{ github.run_attempt }}
           path: .audit
       - name: Publicar status e manter historico de 30 execucoes
         run: |
@@ -97,5 +102,4 @@ jobs:
           git add docs/data/status-atualizacao.json
           git diff --cached --quiet && exit 0
           git commit -m "Atualizar auditoria Central PBM [skip ci]"
-          git pull --rebase origin main
           git push origin HEAD:main
