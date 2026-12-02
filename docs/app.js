@@ -129,7 +129,7 @@ function renderModuleStatus(view,pack){
   else if(!apiOk)s='API não confirmada';
   badge.textContent=s;
   badge.dataset.state=active?'running':!apiOk||!d||d.state==='falha'?'warn':d.state==='parcial'||d.state==='limitado'?'partial':'ok';
-  out.textContent='API: '+(apiOk?'disponível':'não confirmada')+' · Última coleta: '+fmtDate(audit?.finished_at||audit?.checked_at)
+  out.textContent='API: '+(apiOk?'disponível':'não confirmada')+' · Última coleta: '+fmtDate(d?.checked_at||audit?.finished_at||audit?.checked_at)
     +(view==='fp'?(current?' · Dapagliflozina/SP: '+money(current.cents):''):(typeof live?.total==='number'?' · '+live.total.toLocaleString('pt-BR')+' registros':Array.isArray(live?.items)&&view==='monitor'?' · '+live.items.length+' fontes':''));
   actions.replaceChildren();
   const runId=run?.id||latest?.run_id;
@@ -155,6 +155,7 @@ function renderModuleStatus(view,pack){
     if(parts.length)textLine(detail,parts.join(' · '));
     if(d.source_date)textLine(detail,'Publicação de origem: '+d.source_date);
     if(d.note)textLine(detail,d.note,'muted');
+    if(d.reused_audit)textLine(detail,'Resultado da coleta anterior preservado; esta execução corrigiu apenas o catálogo CMED.','muted');
     if(d.approved)textLine(detail,'Dados PBM revisados: '+label(d.approved.state)+(d.approved.note?' · '+d.approved.note:''),'muted');
     if(d.examples?.length&&view==='medicamentos'){const ul=create('ul');for(const x of d.examples)ul.append(create('li','',x.name+' · '+x.ean+' · '+x.discount));detail.append(ul);}
     if(d.checks?.length&&view==='monitor'){const ul=create('ul');for(const x of d.checks)ul.append(create('li','',x.label+': '+label(x.state)+(x.http?' (HTTP '+x.http+')':'')));detail.append(ul);}

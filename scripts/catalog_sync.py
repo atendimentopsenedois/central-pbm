@@ -135,14 +135,31 @@ def upsert(db,source_key,items):
     sql="INSERT INTO items(source_key,"+cols+") SELECT ?,"+extract+" FROM json_each(?) j WHERE 1 ON CONFLICT(source_key,source_pk) DO UPDATE SET "+assignments
     for c in chunked(items):
         db.query(sql,[source_key,json.dumps(c,ensure_ascii=False,separators=(",",":"))])
+# The existing Worker apiItems(general) accepts only cmed, anvisa and catalogo_geral.
+# The official PMC dataset belongs to the canonical 'cmed' source.
+CMED_KEY="cmed"
 def catalog_key(db):
-    found=rows(db,"SELECT source_key,title,url,dataset_date,records FROM sources WHERE lower(source_key) LIKE '%cmed%' OR lower(title) LIKE '%cmed%'")
-    print("CMED source keys:",[r["source_key"] for r in found])
-    if len(found)==1:return found[0]["source_key"]
-    preferred=[r for r in found if canon(r["source_key"]) in {"cmed","cmedanvisa","cmedpmc","cmedlistapmc","anvisacmed"}]
-    if len(preferred)==1:return preferred[0]["source_key"]
-    if not found:return "cmed_anvisa"
-    raise RuntimeError("Mais de uma fonte CMED: requer identificacao antes de gravar")
+    conflicting=rows(db,"SELECT source_key,COUNT(*) AS n FROM items WHERE source_key IN ('cmed_anvisa','cmed_pmc','anvisa_cmed') GROUP BY source_key")
+    if conflicting:raise RuntimeError("Registros CMED com identificador antigo exigem revisao; nenhuma duplicacao efetuada")
+    return CMED_KEY
+def prior_repair_snapshot(prev,audit):
+    """One early retry for the known, failed first integration only."""
+    if not prev or not audit or prev.get("state")!="pendencias":return None
+    if prev.get("id")!=str(audit.get("run_id"))+"-"+str(audit.get("attempt")):return None
+    modules=audit.get("modules",{})
+    general=modules.get("geral",{})
+    if general.get("state")!="falha" or general.get("note")!="API /api/general nao reconheceu a fonte CMED: cmed_anvisa" or general.get("api",{}).get("total")!=0:return None
+    if not all(isinstance(modules.get(m),dict) for m in MODULES):return None
+    return modules
+def current_cmed_rows(db,key):
+    result={};after=""
+    while True:
+        page=rows(db,"SELECT "+",".join(COLS)+" FROM items WHERE source_key=? AND source_pk>? ORDER BY source_pk LIMIT 2000",[key,after])
+        if not page:return result
+        for r in page:result[r["source_pk"]]=r
+        if len(result)>150000:raise RuntimeError("Base CMED excede o limite de leitura")
+        after=page[-1]["source_pk"]
+        if len(page)<2000:return result
 def sync_cmed(db,base,allowance):
     _,_,html,_=get(CMED_INDEX,{"www.gov.br"},2000000)
     dt,url=cmed_link(html)
@@ -155,14 +172,14 @@ def sync_cmed(db,base,allowance):
     _,_,blob,_=get(url,{"www.gov.br"},30000000)
     rev=hashlib.sha256(blob).hexdigest()
     expected=parse_cmed(blob,dt,url)
-    current={r["source_pk"]:r for r in rows(db,"SELECT "+",".join(COLS)+" FROM items WHERE source_key=?",[key])}
+    current=current_cmed_rows(db,key)
     pending=[x for pk,x in expected.items() if any(clean(current.get(pk,{}).get(k))!=clean(x[k]) for k in COLS)]
     chosen=pending[:allowance]
     # First validate the real API can expose the existing source key. Do not populate an inaccessible catalog.
     if not current and chosen:
         first=chosen[0];upsert(db,key,[first])
         try:
-            probe=api(base,"/api/general?size=1")
+            probe=api(base,"/api/general?source=cmed&size=1")
             if not any(r.get("source_key")==key and r.get("source_pk")==first["source_pk"] for r in probe.get("items",[])):raise RuntimeError("API /api/general nao reconheceu a fonte CMED: "+key)
         except Exception:
             db.query("DELETE FROM items WHERE source_key=? AND source_pk=?",[key,first["source_pk"]]);raise
@@ -173,9 +190,17 @@ def sync_cmed(db,base,allowance):
     remaining=len(pending)-writes
     # Preserve previously imported items until the entire revision is available. No bulk deletions.
     obsolete=len(set(current)-set(expected))
-    check=api(base,"/api/general?size=1")
+    check=api(base,"/api/general?source=cmed&size=1")
     count=int(check.get("total",0))
-    if count<1:raise RuntimeError("Catalogo ainda nao consultavel pela API")
+    actual=int(rows(db,"SELECT COUNT(*) AS n FROM items WHERE source_key=?",[key])[0]["n"])
+    if count<1 or count!=actual:raise RuntimeError("Contagem CMED D1/API divergente")
+    if chosen:
+        sample=chosen[-1]
+        from urllib.parse import quote
+        # Query the just-imported official identifier, not only the total.
+        ident=sample["ean"] or sample["ggrem"]
+        fetched=api(base,"/api/general?source=cmed&size=100&q="+quote(ident))
+        if not any(x.get("source_pk")==sample["source_pk"] and x.get("source_key")==key for x in fetched.get("items",[])):raise RuntimeError("Registro CMED importado nao localizado pela API")
     complete=remaining==0 and obsolete==0 and count==len(expected)
     s="sem_mudanca" if complete and writes==0 else "importado" if complete else "parcial"
     db.query("INSERT INTO sources(source_key,title,url,dataset_date,imported_at,records,coverage,note,last_error) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(source_key) DO UPDATE SET title=excluded.title,url=excluded.url,dataset_date=excluded.dataset_date,imported_at=CASE WHEN excluded.records<>sources.records OR excluded.dataset_date<>sources.dataset_date OR ?=\'1\' THEN excluded.imported_at ELSE sources.imported_at END,records=excluded.records,coverage=excluded.coverage,note=excluded.note,last_error=excluded.last_error",[key,"CMED/Anvisa - lista PMC",url,dt,now(),count,"completo" if complete else "parcial","Catalogo regulatorio. Nao comprova participacao PBM.","","1" if writes else "0"])
@@ -286,11 +311,21 @@ def main():
         db=D1();base=os.environ["PBM_API_URL"].rstrip("/")
         if not re.fullmatch(r"https://[A-Za-z0-9.-]+\.workers\.dev",base):raise RuntimeError("URL API invalida")
         db.query("CREATE TABLE IF NOT EXISTS catalog_sync_runs(id TEXT PRIMARY KEY,checked_at TEXT NOT NULL,day TEXT NOT NULL,reserved INTEGER NOT NULL,state TEXT NOT NULL)")
-        prev=rows(db,"SELECT checked_at FROM catalog_sync_runs ORDER BY checked_at DESC LIMIT 1")
+        prev=rows(db,"SELECT id,checked_at,state FROM catalog_sync_runs ORDER BY checked_at DESC LIMIT 1")
+        repair=None
         if prev and (datetime.now(timezone.utc)-datetime.fromisoformat(prev[0]["checked_at"])).total_seconds()<1800:
-            result["state"]="limitado"
-            for m in MODULES:modules[m]=state("limitado",note="Intervalo minimo de 30 minutos entre coletas; dados preservados.")
-            return 0
+            try:
+                audit=json.loads(Path("docs/data/status-catalogos.json").read_text(encoding="utf-8"))
+                repair=prior_repair_snapshot(prev[0],audit.get("last_collection") or audit.get("latest"))
+            except (ValueError,OSError):repair=None
+            if repair:
+                n=rows(db,"SELECT COUNT(*) AS n FROM items WHERE source_key IN ('cmed','cmed_anvisa')")[0]["n"]
+                if int(n)!=0:repair=None
+            if not repair:
+                result["state"]="limitado"
+                for m in MODULES:modules[m]=state("limitado",note="Intervalo minimo de 30 minutos entre coletas; dados preservados.")
+                return 0
+            result["repair"]="Repeticao isolada da CMED apos correcao do identificador; demais fontes nao consultadas novamente."
         day=datetime.now(timezone.utc).date().isoformat()
         used=int(rows(db,"SELECT coalesce(sum(reserved),0) AS n FROM catalog_sync_runs WHERE day=?",[day])[0]["n"])
         allowance=max(0,min(MAX_WRITES,MAX_DAILY-used))
@@ -300,13 +335,17 @@ def main():
             try:return fn()
             except Exception as e:return state("falha",note=str(e)[:240] if isinstance(e,RuntimeError) else type(e).__name__)
         modules["geral"]=perform(lambda:sync_cmed(db,base,allowance)) if allowance else state("limitado",note="Limite diario de importacao; dados preservados.")
-        diffu=perform(lambda:sync_diffu(db))
-        approved=perform(lambda:reviewed_import(base))
-        modules["medicamentos"]={**diffu,"approved":approved}
-        modules["programas"]={**diffu,"verified":diffu.get("programs_verified",0),"approved":approved,"note":"Vinculos oficialmente conferidos; demais programas aguardam fonte documentada."}
-        modules["monitor"]=perform(lambda:monitor(db))
-        mon=modules["monitor"]
-        modules["cadastros"]=state("falha" if mon["state"]=="falha" else "parcial" if mon["state"]!="verificado" else "verificado",verified=mon.get("links_verified",0),note="Links testados tecnicamente; nao valida cadastro de pacientes.")
+        if repair:
+            for m in MODULES:
+                if m!="geral":modules[m]={**repair[m],"reused_audit":True}
+        else:
+            diffu=perform(lambda:sync_diffu(db))
+            approved=perform(lambda:reviewed_import(base))
+            modules["medicamentos"]={**diffu,"approved":approved}
+            modules["programas"]={**diffu,"verified":diffu.get("programs_verified",0),"approved":approved,"note":"Vinculos oficialmente conferidos; demais programas aguardam fonte documentada."}
+            modules["monitor"]=perform(lambda:monitor(db))
+            mon=modules["monitor"]
+            modules["cadastros"]=state("falha" if mon["state"]=="falha" else "parcial" if mon["state"]!="verificado" else "verificado",verified=mon.get("links_verified",0),note="Links testados tecnicamente; nao valida cadastro de pacientes.")
         for m,path in {"geral":"/api/general?size=1","medicamentos":"/api/medicines?size=1","programas":"/api/programs?size=1","cadastros":"/api/registrations?size=1","monitor":"/api/monitor"}.items():
             try:
                 r=api(base,path)

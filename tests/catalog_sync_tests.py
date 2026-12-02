@@ -1,6 +1,6 @@
 import unittest,io
 from openpyxl import Workbook
-from catalog_sync import cmed_link,parse_cmed,diffu_offers,gtins
+from catalog_sync import cmed_link,parse_cmed,diffu_offers,gtins,catalog_key,prior_repair_snapshot,MODULES
 
 class CatalogTests(unittest.TestCase):
     def test_official_link(self):
@@ -20,6 +20,19 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(diffu_offers(x)["7898096577697"]["discount"],"30% para 1 caixa")
     def test_incomplete_offer(self):
         with self.assertRaises(RuntimeError):diffu_offers(b"Programa DIFFUCARE Autorizador epharma")
+    def test_catalog_key_matches_worker(self):
+        class Fake:
+            def query(self,sql,params=None):return [{"results":[]}]
+        self.assertEqual(catalog_key(Fake()),"cmed")
+    def test_repair_guard(self):
+        p={"id":"7-1","state":"pendencias"}
+        modules={m:{"state":"parcial"} for m in MODULES}
+        modules["geral"]={"state":"falha","note":"API /api/general nao reconheceu a fonte CMED: cmed_anvisa","api":{"total":0}}
+        audit={"run_id":"7","attempt":"1","modules":modules}
+        self.assertEqual(prior_repair_snapshot(p,audit),modules)
+        self.assertIsNone(prior_repair_snapshot({"id":"8-1","state":"pendencias"},audit))
+        modules["geral"]["api"]["total"]=1
+        self.assertIsNone(prior_repair_snapshot(p,audit))
     def test_gtin(self):
         self.assertEqual(gtins("7898096577697"),["7898096577697"])
 if __name__=="__main__":unittest.main()
