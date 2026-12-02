@@ -3,27 +3,27 @@
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><div class="brand-mark">◈</div><div><b>Central PBM</b><small>GITHUB PAGES · VERSÃO 0.5.2</small></div></div>
+    <div class="brand"><div class="brand-mark">◈</div><div><b>Central PBM</b><small>GITHUB PAGES · VERSÃO 0.5.2.1</small></div></div>
     <div class="side-caption">CONSULTAS</div>
     <nav aria-label="Navegação principal" class="nav">
-      <button class="nav-btn active" data-view="programas">⌕ <span>Programas e plataformas</span></button>
-      <button class="nav-btn" data-view="medicamentos">◇ <span>Medicamentos PBM</span></button>
-      <button class="nav-btn" data-view="cadastros">↗ <span>Cadastros dos programas</span></button>
-      <button class="nav-btn" data-view="geral">▤ <span>Catálogo geral</span></button>
+      <button class="nav-btn active" data-view="medicamentos">◇ <span>Medicamentos PBM</span></button>
       <button class="nav-btn" data-view="fp">✚ <span>Farmácia Popular</span></button>
+      <button class="nav-btn" data-view="cadastros">↗ <span>Cadastros dos programas</span></button>
+      <button class="nav-btn" data-view="programas">⌕ <span>Programas e plataformas</span></button>
+      <button class="nav-btn" data-view="geral">▤ <span>Catálogo geral</span></button>
       <div class="side-caption">GESTÃO</div>
       <button class="nav-btn" data-view="monitor">◷ <span>Fontes e monitoramento</span></button>
     </nav>
     <div class="sidebar-bottom"><div class="safety">Dados documentais e estimativas. A Central <strong>não autoriza vendas</strong> nem garante desconto.</div><div id="session" class="session">Carregando usuário…</div></div>
   </aside>
   <div class="mainwrap">
-    <header class="topbar"><div><span class="crumb">CATÁLOGO FARMACÊUTICO</span><h1 id="page-title">Programas e plataformas</h1></div><div class="topright"><span class="online"><i></i> Online</span><span id="role" class="role">Leitura</span></div></header>
+    <header class="topbar"><div><span class="crumb">CATÁLOGO FARMACÊUTICO</span><h1 id="page-title">Medicamentos PBM</h1></div><div class="topright"><span class="online"><i></i> Online</span><span id="role" class="role">Leitura</span></div></header>
     <main>
       <section class="hero"><div><span class="eyebrow">CATÁLOGO DOCUMENTAL · CONSULTA PÚBLICA</span><h2>Informação rastreável para decisões mais seguras.</h2><p>Pesquise programa, plataforma, medicamento, fabricante e EAN. Confira a fonte e a data antes de orientar o estabelecimento.</p></div><div class="hero-icon" aria-hidden="true">PBM<span>↗</span></div></section>
       <section id="stats" class="stats" aria-label="Indicadores da base"><div class="stat"><span>Vínculos programa/plataforma</span><strong id="n-programs">—</strong></div><div class="stat"><span>Apresentações PBM</span><strong id="n-items">—</strong></div><div class="stat"><span>Cadastros documentados</span><strong id="n-links">—</strong></div><div class="stat"><span>Fontes monitoradas</span><strong id="n-sources">—</strong></div></section>
       <section class="contentpanel">
         <div class="panelheading"><div><div class="eyebrow" id="section-eyebrow">DIRETÓRIO PBM</div><h2 id="section-title">Programas e autorizadores</h2><p id="section-description">Relações documentadas, com fontes e período de referência.</p></div></div>
-        <div id="fp-tabs" class="fp-tabs hidden"><button class="btn primary" data-fp-mode="products">Medicamentos / EAN</button><button class="btn subtle" data-fp-mode="values">Valores de referência por UF</button></div>
+        <div id="fp-tabs" class="fp-tabs hidden"><button class="btn primary" data-fp-mode="values">Valores de referência por UF</button><button class="btn subtle" data-fp-mode="products">Medicamentos / EAN</button></div>
         <div class="toolbar"><label class="search"><span>⌕</span><input type="search" id="q" autocomplete="off" placeholder="Buscar programa, laboratório ou plataforma…" aria-label="Pesquisar registros"></label><label id="filter-wrap" class="filter"><span id="filter-label">Plataforma</span><select id="filter"><option value="todos">Todas</option></select></label><label id="uf-wrap" class="filter hidden"><span>UF</span><select id="uf"></select></label><button class="btn subtle" id="clear">Limpar</button></div>
         <div id="notice" class="notice" role="status"></div>
         <div class="resultheader"><span><strong id="total">—</strong> registros</span><span id="meta"></span></div>
