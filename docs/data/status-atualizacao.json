@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "latest": {
-    "run_id": "46950186957",
-    "checked_at": "2026-12-02T19:18:45.579123+00:00",
+    "run_id": "46953385427",
+    "checked_at": "2026-12-02T19:34:30.307476+00:00",
     "state": "pendencias",
     "tests": "success",
     "fp": {
       "state": "falha",
-      "checked_at": "2026-12-02T19:18:43.110246+00:00",
+      "checked_at": "2026-12-02T19:34:27.984351+00:00",
       "message": "IDs D1 incorretos"
     },
     "checks": {
@@ -58,6 +58,63 @@
     }
   },
   "history": [
+    {
+      "run_id": "46953385427",
+      "checked_at": "2026-12-02T19:34:30.307476+00:00",
+      "state": "pendencias",
+      "tests": "success",
+      "fp": {
+        "state": "falha",
+        "checked_at": "2026-12-02T19:34:27.984351+00:00",
+        "message": "IDs D1 incorretos"
+      },
+      "checks": {
+        "pbm_import": {
+          "state": "sem_dados_aprovados",
+          "message": "Nenhum cadastro revisado para importar; nao comprova atualizacao comercial"
+        },
+        "health": {
+          "state": "disponivel",
+          "http": 200
+        },
+        "programas": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 77
+        },
+        "medicamentos_pbm": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 63
+        },
+        "cadastros": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 14
+        },
+        "catalogo_geral": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 0
+        },
+        "fp_ean": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 84
+        },
+        "monitor": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 19
+        },
+        "fp_api": {
+          "state": "nao_confirmado",
+          "http": 200,
+          "cents": 257,
+          "dataset_date": "AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"
+        }
+      }
+    },
     {
       "run_id": "46950186957",
       "checked_at": "2026-12-02T19:18:45.579123+00:00",
