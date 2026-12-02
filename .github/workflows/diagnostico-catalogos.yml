@@ -31,10 +31,11 @@ jobs:
           from scripts.fp_sync_official import D1
           db=D1()
           rows=db.rows("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE '_cf_%' ORDER BY name")
+          print(json.dumps({'tables':[r['name'] for r in rows]}))
           for r in rows:
               n=r['name']
               if not re.fullmatch(r'[a-zA-Z_][a-zA-Z0-9_]*',n): continue
-              if re.search(r'general|cmed|catalog|medicine|program|registration|source|monitor|pbm',n,re.I):
+              if re.search(r'general|cmed|catalog|medicine|program|registration|source|monitor|pbm|product|item|medic|presentation',n,re.I):
                   cols=db.rows('PRAGMA table_info('+n+')')
                   idx=db.rows('PRAGMA index_list('+n+')')
                   print(json.dumps({'table':n,'columns':cols,'indexes':idx},ensure_ascii=False))
