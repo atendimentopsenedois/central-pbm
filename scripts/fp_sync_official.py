@@ -7,7 +7,7 @@ import requests,pdfplumber
 from bs4 import BeautifulSoup
 
 INDEX="https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao"
-PDF="https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao/portaria-gmms-no-12-613-de-30-de-novembro-2026.pdf/@@download/file"
+PDF="https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao/portaria-gmms-no-12-613-de-30-de-novembro-2026.pdf"
 UFS="AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split()
 def download(url,size):
     s=requests.Session()
@@ -26,7 +26,14 @@ def download(url,size):
     raise RuntimeError("Redirecionamentos demais")
 def verify(html,pdf_bytes):
     text=BeautifulSoup(html,"html.parser").get_text(" ",strip=True)
-    if not re.search(r"12[.]?613",text):raise RuntimeError("Portaria nao aparece na lista oficial")
+    # Nunca reafirmar uma revisão conhecida se o índice oficial publicar ato posterior.
+    titles=[h.get_text(" ",strip=True) for h in BeautifulSoup(html,"html.parser").find_all(["h2","h3","a"])]
+    numbers=[]
+    for title in titles:
+        match=re.search(r"Portaria\s+GM\s*/\s*MS\s+N[º°o.]*\s*(\d{1,3}(?:\.\d{3})+|\d+)",title,re.I)
+        if match:numbers.append(int(match.group(1).replace(".","")))
+    if 12613 not in numbers:raise RuntimeError("Portaria nao aparece no indice oficial em formato reconhecido")
+    if any(n>12613 for n in numbers):raise RuntimeError("Nova portaria detectada; revisao automatica ainda nao homologada. Dados preservados.")
     if not pdf_bytes.startswith(b"%PDF-"):raise RuntimeError("Fonte nao e PDF")
     with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
         if len(pdf.pages)<1 or len(pdf.pages)>4:raise RuntimeError("Formato oficial desconhecido")
@@ -57,19 +64,29 @@ class D1:
 def main():
     db=D1()
     db.query("CREATE TABLE IF NOT EXISTS fp_sync_checks(id INTEGER PRIMARY KEY AUTOINCREMENT,checked_at TEXT NOT NULL,revision TEXT NOT NULL,result TEXT NOT NULL,details TEXT DEFAULT '')")
-    prev=db.rows("SELECT checked_at FROM fp_sync_checks WHERE result IN ('importado','sem_mudanca') ORDER BY id DESC LIMIT 1")
+    prev=db.rows("SELECT checked_at FROM fp_sync_checks ORDER BY id DESC LIMIT 1")
     if prev:
         try:
             last=datetime.fromisoformat(prev[0]["checked_at"].replace("Z","+00:00"))
             if (datetime.now(timezone.utc)-last).total_seconds()<1800:
                 print("RESULTADO: limite de 30 minutos, nenhuma nova chamada externa");return
-        except (ValueError,TypeError):pass
-    sha=verify(download(INDEX,1200000),download(PDF,2500000))
+        except (ValueError,TypeError):raise RuntimeError("Data de auditoria invalida; coleta bloqueada")
+    # Registrar ANTES de consultar o Ministério: inclusive falhas e cancelamentos respeitam o intervalo.
+    start=datetime.now(timezone.utc).isoformat()
+    db.query("INSERT INTO fp_sync_checks(checked_at,revision,result,details) VALUES (?,?,?,?)",[start,"pendente","em_execucao","Coleta iniciada"])
+    try:
+        sha=verify(download(INDEX,1200000),download(PDF,2500000))
+        import_verified(db,sha,start)
+    except Exception:
+        try:db.query("UPDATE fp_sync_checks SET result='falha',details='Coleta ou validacao nao concluida; conferir logs' WHERE checked_at=? AND result='em_execucao'",[start])
+        except Exception:pass
+        raise
+def import_verified(db,sha,start):
     rev="12613-"+sha[:24]
     db.query("CREATE TABLE IF NOT EXISTS fp_sync_history(revision TEXT NOT NULL,item TEXT NOT NULL,unit TEXT NOT NULL,uf TEXT NOT NULL,old_cents INTEGER NOT NULL,new_cents INTEGER NOT NULL,source_url TEXT NOT NULL,changed_at TEXT NOT NULL,PRIMARY KEY(revision,item,unit,uf))")
     rows=db.rows("SELECT item,unit,uf,cents,dataset_date FROM fp_reference_values WHERE lower(item) LIKE '%dapagliflozina%'")
     if len(rows)!=27 or {x["uf"] for x in rows}!=set(UFS):raise RuntimeError("D1 nao possui 27 UFs unicas de dapagliflozina")
-    if len({(x["item"],x["unit"]) for x in rows})!=1 or any(int(x["cents"]) not in (205,257) for x in rows):raise RuntimeError("Valores ou apresentacao inesperados")
+    if len({(x["item"],x["unit"]) for x in rows})!=1 or any(int(x["cents"]) not in (205,257) or not re.fullmatch(r"\s*dapagliflozina\s+10\s*mg\s*",str(x["item"]),re.I) or not re.fullmatch(r"\s*1\s*(?:\(um\)\s*)?comprimido\s*",str(x["unit"]),re.I) for x in rows):raise RuntimeError("Valores ou apresentacao inesperados")
     if any((x.get("dataset_date") or "")>"2026-12-01" for x in rows):raise RuntimeError("Registro mais recente encontrado, abortando")
     now=datetime.now(timezone.utc).isoformat();ops=[];count=0
     for x in rows:
@@ -80,10 +97,10 @@ def main():
          {"sql":"UPDATE fp_reference_values SET cents=205,source_url=?,dataset_date=?,loaded_at=? WHERE item=? AND unit=? AND uf=? AND cents=257","params":[PDF,"2026-12-01",now,x["item"],x["unit"],x["uf"]]}
         ])
     state="importado" if count else "sem_mudanca"
-    ops.append({"sql":"INSERT INTO fp_sync_checks(checked_at,revision,result,details) VALUES (?,?,?,?)","params":[now,rev,state,str(count)+" UFs atualizadas"]})
-    db.query(batch=ops)
+    if ops:db.query(batch=ops)
     res=db.rows("SELECT COUNT(*) AS n,MIN(cents) AS lo,MAX(cents) AS hi FROM fp_reference_values WHERE lower(item) LIKE '%dapagliflozina%'")[0]
     if int(res["n"])!=27 or int(res["lo"])!=205 or int(res["hi"])!=205:raise RuntimeError("Conferencia posterior falhou")
+    db.query("UPDATE fp_sync_checks SET revision=?,result=?,details=? WHERE checked_at=? AND result='em_execucao'",[rev,state,str(count)+" UFs atualizadas; 27 conferidas",start])
     print("RESULTADO",json.dumps({"estado":state,"revisao":rev,"ufs_alteradas":count,"valor_centavos":205},ensure_ascii=False))
 if __name__=="__main__":
     try:main()
