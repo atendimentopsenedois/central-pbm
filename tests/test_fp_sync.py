@@ -1,5 +1,6 @@
 import unittest
-from scripts.fp_sync_official import discover,parse_table_rows,plan,UFS
+from unittest.mock import patch
+from scripts.fp_sync_official import discover,parse_table_rows,plan,UFS,credentials,ConfigError
 
 def fixture():
     rows=[["DIABETES","",*UFS]]
@@ -10,7 +11,7 @@ def fixture():
 class FPTests(unittest.TestCase):
     def test_discovery(self):
         n,_,u=discover(b'<h2><a href="portaria.pdf/view">Portaria GM/MS N 12.613</a></h2>')
-        self.assertEqual(n,12613);self.assertTrue(u.endswith("portaria.pdf"))
+        self.assertEqual(n,12613);self.assertTrue(u.endswith("portaria.pdf/@@download/file"))
     def test_table(self):
         rows=parse_table_rows(fixture());self.assertEqual(len(rows),810)
         self.assertEqual(rows[-1]["uf"],"TO");self.assertEqual(rows[-1]["cents"],205)
@@ -27,4 +28,18 @@ class FPTests(unittest.TestCase):
         rows=parse_table_rows(fixture());current=[{**r,"dataset_date":"2025-01-01"} for r in rows]
         current[0]["dataset_date"]="2026-12-03"
         _,_,newer=plan(rows,current,"2026-12-01");self.assertEqual(len(newer),1)
+    def test_legacy_date(self):
+        rows=parse_table_rows(fixture())
+        current=[{**r,"dataset_date":"AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026"} for r in rows]
+        matched,missing,newer=plan(rows,current,"2026-12-01")
+        self.assertEqual(len(matched),810)
+        self.assertFalse(missing or newer)
+        self.assertTrue(matched[0]["old_date"].startswith("AMOSTRA"))
+    def test_missing_config(self):
+        with patch.dict("os.environ",{},clear=True):
+            with self.assertRaisesRegex(ConfigError,"CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_FP_D1_TOKEN"):
+                credentials()
+    def test_optional_database(self):
+        with patch.dict("os.environ",{"CLOUDFLARE_ACCOUNT_ID":"a"*32,"CLOUDFLARE_FP_D1_TOKEN":"example-test-value"},clear=True):
+            self.assertEqual(credentials()[1],"")
 if __name__=="__main__":unittest.main()

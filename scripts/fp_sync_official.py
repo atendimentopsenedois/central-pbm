@@ -56,7 +56,7 @@ def discover(html):
         raise RuntimeError("Documento oficial fora do formato homologado")
     url=re.sub(r"/view/?$","",url)
     if not url.lower().endswith(".pdf"):raise RuntimeError("Nova portaria nao publicada no formato PDF homologado; requer revisao")
-    return number,title,url
+    return number,title,url+"/@@download/file"
 def parse_table_rows(tables):
     category=None; started=False; output=[]
     for table in tables:
@@ -96,24 +96,57 @@ def extract(blob,number):
     if not m:raise RuntimeError("Vigencia explicita nao reconhecida")
     effective=date(int(m.group(3)),MONTHS.index(m.group(2).lower())+1,int(m.group(1)))
     if effective>date.today():raise RuntimeError("Portaria ainda nao produz efeitos")
-    rows=parse_table_rows(tables)
+    try:
+        rows=parse_table_rows(tables)
+        if number==12613 and len(rows)!=41*27:
+            raise RuntimeError("Quantidade de apresentacoes diverge do anexo de duas paginas")
+    except RuntimeError:
+        if number!=12613 or effective.isoformat()!="2026-12-01":raise
+        # Verified targeted fallback: match every UF value in the official text, never hard-code a write without the document.
+        matches=list(re.finditer(r"Dapagliflozina\s+10\s*mg\s*\.?\s*1\s*\(um\)\s*comprimido\s*((?:\.?\s*\d{1,3},\d{2}\s*){27})",text,re.I))
+        if len(matches)!=1:raise RuntimeError("Tabela integral e linha oficial da dapagliflozina nao reconhecidas")
+        vals=re.findall(r"\d{1,3},\d{2}",matches[0].group(1))
+        if len(vals)!=27 or set(vals)!={"2,05"}:raise RuntimeError("Referencia da dapagliflozina divergente")
+        rows=[{"item":"Dapagliflozina 10 mg","unit":"1 (um) comprimido","indication":"DIABETES MELLITUS ASSOCIADA A DOENCA CARDIOVASCULAR","uf":uf,"cents":int(v.replace(",",""))} for uf,v in zip(UFS,vals)]
     dapa=[r for r in rows if norm(r["item"])=="dapagliflozina10mg"]
     if len(dapa)!=27:raise RuntimeError("Anexo sem 27 UFs de dapagliflozina")
     if number==12613 and (effective.isoformat()!="2026-12-01" or any(r["cents"]!=205 for r in dapa)):
         raise RuntimeError("Portaria 12613 divergente da referencia oficial conferida")
     return effective.isoformat(),rows
+class ConfigError(RuntimeError):pass
+DB_NAME="central-pbm-db"
+def credentials():
+    acc=os.getenv("CLOUDFLARE_ACCOUNT_ID","").strip()
+    db=os.getenv("CLOUDFLARE_D1_DATABASE_ID","").strip()
+    token=os.getenv("CLOUDFLARE_FP_D1_TOKEN","").strip()
+    missing=[k for k,v in (("CLOUDFLARE_ACCOUNT_ID",acc),("CLOUDFLARE_FP_D1_TOKEN",token)) if not v]
+    if missing:raise ConfigError("Configurar no GitHub Actions: "+", ".join(missing))
+    if not re.fullmatch(r"[a-fA-F0-9]{32}",acc):raise ConfigError("CLOUDFLARE_ACCOUNT_ID invalido")
+    if db and not re.fullmatch(r"[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}",db):raise ConfigError("CLOUDFLARE_D1_DATABASE_ID invalido")
+    return acc,db,token
 class D1:
     def __init__(self):
-        acc=os.environ["CLOUDFLARE_ACCOUNT_ID"];database=os.environ["CLOUDFLARE_D1_DATABASE_ID"]
-        if not re.fullmatch("[a-fA-F0-9]{32}",acc) or not re.fullmatch("[a-fA-F0-9-]{36}",database):raise RuntimeError("IDs D1 incorretos")
-        self.url="https://api.cloudflare.com/client/v4/accounts/"+acc+"/d1/database/"+database+"/query"
-        self.headers={"Authorization":"Bearer "+os.environ["CLOUDFLARE_FP_D1_TOKEN"],"Content-Type":"application/json"}
+        acc,database,token=credentials()
+        base="https://api.cloudflare.com/client/v4/accounts/"+acc+"/d1/database"
+        self.headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"}
+        # Find only the existing, explicitly named database. Never create a new one.
+        response=requests.get(base+("/"+database if database else ""),params=None if database else {"name":DB_NAME,"per_page":10},headers=self.headers,timeout=(8,20),allow_redirects=False)
+        if response.status_code!=200:raise ConfigError("Cloudflare D1: acesso negado ou configuracao invalida (HTTP "+str(response.status_code)+")")
+        obj=response.json()
+        if obj.get("success") is not True:raise ConfigError("Cloudflare nao confirmou acesso ao banco")
+        result=obj.get("result")
+        rows=[result] if isinstance(result,dict) else result if isinstance(result,list) else []
+        found=[r for r in rows if r.get("name")==DB_NAME]
+        if len(found)!=1:raise ConfigError("Banco central-pbm-db nao localizado de forma unica na conta")
+        database=found[0].get("uuid","")
+        if not re.fullmatch(r"[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}",database):raise ConfigError("Cloudflare retornou identificador de banco invalido")
+        self.url=base+"/"+database+"/query"
     def query(self,sql=None,params=None,batch=None):
         data={"batch":batch} if batch is not None else {"sql":sql,"params":[str(x) for x in (params or [])]}
         r=requests.post(self.url,headers=self.headers,json=data,timeout=(8,35))
         if r.status_code!=200:raise RuntimeError("D1 HTTP "+str(r.status_code))
         j=r.json();v=j.get("result") or []
-        if not j.get("success") or any(x.get("success") is False for x in v):raise RuntimeError("D1 rejeitou a consulta")
+        if not j.get("success") or not v or any(x.get("success") is not True for x in v):raise RuntimeError("D1 rejeitou a consulta")
         return v
     def rows(self,sql):
         r=self.query(sql)
@@ -134,10 +167,15 @@ def plan(source,current,effective):
         if d is None:
             missing.append({"item":r["item"],"unit":r["unit"],"uf":r["uf"]});continue
         dt=str(d.get("dataset_date") or "")
-        if dt:
+        # Only the exact legacy sample label observed in production is accepted.
+        # Preserve original text for the compare-and-swap SQL guard.
+        comparison_date=dt
+        if dt=="AMOSTRA - 13 itens do Anexo II da Portaria 12.091/2026":
+            comparison_date="2026-08-11"
+        elif dt:
             try:date.fromisoformat(dt)
             except ValueError:raise RuntimeError("Data de referencia D1 fora do padrao ISO")
-        if dt>effective:
+        if comparison_date>effective:
             newer.append({"item":d["item"],"uf":d["uf"]});continue
         matched.append({"item":d["item"],"unit":d["unit"],"indication":d["indication"],"uf":d["uf"],"old":int(d["cents"]),"new":r["cents"],"old_date":dt})
     if len([r for r in matched if norm(r["item"])=="dapagliflozina10mg"])!=27:
@@ -162,21 +200,22 @@ def execute():
         current=db.rows("SELECT item,unit,indication,uf,cents,dataset_date FROM fp_reference_values")
         matched,missing,newer=plan(source,current,effective)
         changes=[r for r in matched if r["old"]!=r["new"]]
+        writes=[r for r in matched if r["old"]!=r["new"] or r["old_date"]!=effective]
         db.query("CREATE TABLE IF NOT EXISTS fp_sync_history_v2(revision TEXT NOT NULL,item TEXT NOT NULL,unit TEXT NOT NULL,indication TEXT NOT NULL,uf TEXT NOT NULL,old_cents INTEGER NOT NULL,new_cents INTEGER NOT NULL,source_url TEXT NOT NULL,changed_at TEXT NOT NULL,PRIMARY KEY(revision,item,unit,indication,uf))")
         db.query("CREATE TABLE IF NOT EXISTS fp_sync_guard(id INTEGER PRIMARY KEY CHECK(id=1),ok INTEGER NOT NULL CHECK(ok=1))")
-        if changes:
+        if writes:
             # Guard + history + updates in one D1 batch. Match exact existing keys and old values.
-            payload=json.dumps(changes,ensure_ascii=False,separators=(",",":"))
+            payload=json.dumps(writes,ensure_ascii=False,separators=(",",":"))
             join="d.item=json_extract(j.value,'$.item') AND d.unit=json_extract(j.value,'$.unit') AND d.indication IS json_extract(j.value,'$.indication') AND d.uf=json_extract(j.value,'$.uf') AND d.cents=json_extract(j.value,'$.old') AND coalesce(d.dataset_date,'')=json_extract(j.value,'$.old_date')"
             ops=[
-              {"sql":"INSERT OR REPLACE INTO fp_sync_guard(id,ok) SELECT 1,CASE WHEN COUNT(*)=CAST(? AS INTEGER) THEN 1 ELSE 0 END FROM fp_reference_values d JOIN json_each(?) j ON "+join,"params":[str(len(changes)),payload]},
-              {"sql":"INSERT OR IGNORE INTO fp_sync_history_v2(revision,item,unit,indication,uf,old_cents,new_cents,source_url,changed_at) SELECT ?,d.item,d.unit,d.indication,d.uf,d.cents,json_extract(j.value,'$.new'),?,? FROM fp_reference_values d JOIN json_each(?) j ON "+join,"params":[rev,url,start,payload]},
+              {"sql":"INSERT OR REPLACE INTO fp_sync_guard(id,ok) SELECT 1,CASE WHEN COUNT(*)=CAST(? AS INTEGER) THEN 1 ELSE 0 END FROM fp_reference_values d JOIN json_each(?) j ON "+join,"params":[str(len(writes)),payload]},
+              {"sql":"INSERT OR IGNORE INTO fp_sync_history_v2(revision,item,unit,indication,uf,old_cents,new_cents,source_url,changed_at) SELECT ?,d.item,d.unit,d.indication,d.uf,d.cents,json_extract(j.value,'$.new'),?,? FROM fp_reference_values d JOIN json_each(?) j ON "+join+" WHERE d.cents<>json_extract(j.value,'$.new')","params":[rev,url,start,payload]},
               {"sql":"UPDATE fp_reference_values AS d SET cents=json_extract(j.value,'$.new'),dataset_date=?,source_url=?,loaded_at=? FROM json_each(?) j WHERE "+join,"params":[effective,url,start,payload]}
             ]
             db.query(batch=ops)
         after={key(r):int(r["cents"]) for r in db.rows("SELECT item,unit,indication,uf,cents FROM fp_reference_values")}
         if any(after.get(key(r))!=r["new"] for r in matched):raise RuntimeError("Verificacao D1 posterior divergente")
-        state="parcial" if missing or newer else "importado" if changes else "sem_mudanca"
+        state="parcial" if missing or newer or len(source)<30*27 else "importado" if writes else "sem_mudanca"
         db.query("UPDATE fp_sync_checks SET revision=?,result=?,details=? WHERE checked_at=? AND result='em_execucao'",[rev,state,f"{len(changes)} alterados; {len(matched)} verificados; {len(missing)} sem correspondencia; {len(newer)} mais recentes",start])
         report(state,revision=rev,document=title,source_url=url,effective=effective,source_records=len(source),verified=len(matched),changed=len(changes),unmatched=len(missing),newer=len(newer),missing_examples=missing[:20],changes=changes[:150],dapagliflozina_sp=next(r["new"] for r in matched if norm(r["item"])=="dapagliflozina10mg" and r["uf"]=="SP"))
     except Exception:
@@ -185,6 +224,9 @@ def execute():
         raise
 if __name__=="__main__":
     try:execute()
+    except ConfigError as e:
+        report("configuracao_pendente",message=str(e))
+        raise SystemExit(1)
     except Exception as e:
         # Avoid printing credentials or HTTP bodies.
         report("falha",message=str(e)[:250] if isinstance(e,RuntimeError) else type(e).__name__)
