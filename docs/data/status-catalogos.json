@@ -1,14 +1,14 @@
 {
   "schema": 1,
   "latest": {
-    "run_id": "48042294996",
+    "run_id": "48178715412",
     "attempt": "1",
-    "checked_at": "2026-12-08T10:41:41.895359+00:00",
+    "checked_at": "2026-12-08T22:39:42.183948+00:00",
     "state": "parcial",
     "modules": {
       "geral": {
         "state": "sem_mudanca",
-        "checked_at": "2026-12-08T10:42:32.464181+00:00",
+        "checked_at": "2026-12-08T22:40:24.330511+00:00",
         "total": 27976,
         "source_records": 27976,
         "changed": 0,
@@ -25,7 +25,7 @@
       },
       "medicamentos": {
         "state": "parcial",
-        "checked_at": "2026-12-08T10:42:34.976616+00:00",
+        "checked_at": "2026-12-08T22:40:26.270368+00:00",
         "verified": 3,
         "changed": 0,
         "source_records": 3,
@@ -56,7 +56,7 @@
         "note": "DiffuCare conferido na fonte oficial; outros PBMs precisam de conector publico ou dados revisados. Ausencias nao implicam cancelamento.",
         "approved": {
           "state": "sem_dados_aprovados",
-          "checked_at": "2026-12-08T10:42:34.976780+00:00",
+          "checked_at": "2026-12-08T22:40:26.270521+00:00",
           "note": "Nenhum novo conjunto comercial aprovado."
         },
         "api": {
@@ -66,7 +66,7 @@
       },
       "programas": {
         "state": "parcial",
-        "checked_at": "2026-12-08T10:42:34.976616+00:00",
+        "checked_at": "2026-12-08T22:40:26.270368+00:00",
         "verified": 1,
         "changed": 0,
         "source_records": 3,
@@ -97,7 +97,7 @@
         "note": "Vinculos oficialmente conferidos; demais programas aguardam fonte documentada.",
         "approved": {
           "state": "sem_dados_aprovados",
-          "checked_at": "2026-12-08T10:42:34.976780+00:00",
+          "checked_at": "2026-12-08T22:40:26.270521+00:00",
           "note": "Nenhum novo conjunto comercial aprovado."
         },
         "api": {
@@ -107,7 +107,7 @@
       },
       "monitor": {
         "state": "parcial",
-        "checked_at": "2026-12-08T10:43:03.875270+00:00",
+        "checked_at": "2026-12-08T22:40:54.398868+00:00",
         "total": 19,
         "verified": 19,
         "unavailable": 6,
@@ -119,133 +119,133 @@
             "category": "cadastro",
             "state": "sem_metadados",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:35.751249+00:00"
+            "checked_at": "2026-12-08T22:40:27.062415+00:00"
           },
           {
             "label": "EuroCuida",
             "category": "cadastro",
             "state": "indisponivel",
             "http": 0,
-            "checked_at": "2026-12-08T10:42:37.291820+00:00"
+            "checked_at": "2026-12-08T22:40:28.671320+00:00"
           },
           {
             "label": "Portal da Drogaria - programas",
             "category": "operador",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:38.027701+00:00"
+            "checked_at": "2026-12-08T22:40:29.343093+00:00"
           },
           {
             "label": "Rede Inova - arquivo XLSX",
             "category": "rede",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:39.574353+00:00"
+            "checked_at": "2026-12-08T22:40:30.732121+00:00"
           },
           {
             "label": "Sou Mais Vida",
             "category": "cadastro",
             "state": "indisponivel",
             "http": 0,
-            "checked_at": "2026-12-08T10:42:40.411663+00:00"
+            "checked_at": "2026-12-08T22:40:31.369515+00:00"
           },
           {
             "label": "Uniao com Voce",
             "category": "cadastro",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:41.186772+00:00"
+            "checked_at": "2026-12-08T22:40:32.147087+00:00"
           },
           {
             "label": "Vale Mais Saude",
             "category": "cadastro",
             "state": "sem_metadados",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:43.299425+00:00"
+            "checked_at": "2026-12-08T22:40:34.103238+00:00"
           },
           {
             "label": "Abrace a Vida",
             "category": "cadastro",
             "state": "sem_metadados",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:45.293948+00:00"
+            "checked_at": "2026-12-08T22:40:36.049928+00:00"
           },
           {
             "label": "AcessAR",
             "category": "cadastro",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:47.489686+00:00"
+            "checked_at": "2026-12-08T22:40:40.071177+00:00"
           },
           {
             "label": "Cuidados Pela Vida",
             "category": "cadastro",
             "state": "sem_metadados",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:49.797684+00:00"
+            "checked_at": "2026-12-08T22:40:41.966492+00:00"
           },
           {
             "label": "EMS Saude",
             "category": "cadastro",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:51.871043+00:00"
+            "checked_at": "2026-12-08T22:40:44.303760+00:00"
           },
           {
             "label": "Durma Bem",
             "category": "cadastro",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:53.526138+00:00"
+            "checked_at": "2026-12-08T22:40:45.712423+00:00"
           },
           {
             "label": "CMED/Anvisa - precos",
             "category": "regulatorio",
             "state": "alterado",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:54.838284+00:00"
+            "checked_at": "2026-12-08T22:40:47.005513+00:00"
           },
           {
             "label": "Farmacia Popular - EANs",
             "category": "regulatorio",
             "state": "indisponivel",
             "http": 403,
-            "checked_at": "2026-12-08T10:42:55.995872+00:00"
+            "checked_at": "2026-12-08T22:40:48.015152+00:00"
           },
           {
             "label": "Lilly Melhor Para Voce",
             "category": "cadastro",
             "state": "indisponivel",
             "http": 403,
-            "checked_at": "2026-12-08T10:42:57.174143+00:00"
+            "checked_at": "2026-12-08T22:40:49.047386+00:00"
           },
           {
             "label": "FazBem",
             "category": "cadastro",
             "state": "indisponivel",
             "http": 403,
-            "checked_at": "2026-12-08T10:42:57.960752+00:00"
+            "checked_at": "2026-12-08T22:40:49.687252+00:00"
           },
           {
             "label": "NovoDia",
             "category": "cadastro",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:58.755638+00:00"
+            "checked_at": "2026-12-08T22:40:50.392667+00:00"
           },
           {
             "label": "Rede Inova - listagem",
             "category": "rede",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:43:01.163409+00:00"
+            "checked_at": "2026-12-08T22:40:52.300919+00:00"
           },
           {
             "label": "Saude em Evolucao",
             "category": "cadastro",
             "state": "indisponivel",
             "http": 404,
-            "checked_at": "2026-12-08T10:43:02.155755+00:00"
+            "checked_at": "2026-12-08T22:40:53.180257+00:00"
           }
         ],
         "note": "Disponibilidade tecnica de URLs; nao comprova adesao ou desconto.",
@@ -256,7 +256,7 @@
       },
       "cadastros": {
         "state": "parcial",
-        "checked_at": "2026-12-08T10:43:03.875313+00:00",
+        "checked_at": "2026-12-08T22:40:54.398914+00:00",
         "verified": 9,
         "note": "Links testados tecnicamente; nao valida cadastro de pacientes.",
         "api": {
@@ -265,17 +265,17 @@
         }
       }
     },
-    "finished_at": "2026-12-08T10:43:05.471704+00:00"
+    "finished_at": "2026-12-08T22:40:56.249033+00:00"
   },
   "last_collection": {
-    "run_id": "48042294996",
+    "run_id": "48178715412",
     "attempt": "1",
-    "checked_at": "2026-12-08T10:41:41.895359+00:00",
+    "checked_at": "2026-12-08T22:39:42.183948+00:00",
     "state": "parcial",
     "modules": {
       "geral": {
         "state": "sem_mudanca",
-        "checked_at": "2026-12-08T10:42:32.464181+00:00",
+        "checked_at": "2026-12-08T22:40:24.330511+00:00",
         "total": 27976,
         "source_records": 27976,
         "changed": 0,
@@ -292,7 +292,7 @@
       },
       "medicamentos": {
         "state": "parcial",
-        "checked_at": "2026-12-08T10:42:34.976616+00:00",
+        "checked_at": "2026-12-08T22:40:26.270368+00:00",
         "verified": 3,
         "changed": 0,
         "source_records": 3,
@@ -323,7 +323,7 @@
         "note": "DiffuCare conferido na fonte oficial; outros PBMs precisam de conector publico ou dados revisados. Ausencias nao implicam cancelamento.",
         "approved": {
           "state": "sem_dados_aprovados",
-          "checked_at": "2026-12-08T10:42:34.976780+00:00",
+          "checked_at": "2026-12-08T22:40:26.270521+00:00",
           "note": "Nenhum novo conjunto comercial aprovado."
         },
         "api": {
@@ -333,7 +333,7 @@
       },
       "programas": {
         "state": "parcial",
-        "checked_at": "2026-12-08T10:42:34.976616+00:00",
+        "checked_at": "2026-12-08T22:40:26.270368+00:00",
         "verified": 1,
         "changed": 0,
         "source_records": 3,
@@ -364,7 +364,7 @@
         "note": "Vinculos oficialmente conferidos; demais programas aguardam fonte documentada.",
         "approved": {
           "state": "sem_dados_aprovados",
-          "checked_at": "2026-12-08T10:42:34.976780+00:00",
+          "checked_at": "2026-12-08T22:40:26.270521+00:00",
           "note": "Nenhum novo conjunto comercial aprovado."
         },
         "api": {
@@ -374,7 +374,7 @@
       },
       "monitor": {
         "state": "parcial",
-        "checked_at": "2026-12-08T10:43:03.875270+00:00",
+        "checked_at": "2026-12-08T22:40:54.398868+00:00",
         "total": 19,
         "verified": 19,
         "unavailable": 6,
@@ -386,133 +386,133 @@
             "category": "cadastro",
             "state": "sem_metadados",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:35.751249+00:00"
+            "checked_at": "2026-12-08T22:40:27.062415+00:00"
           },
           {
             "label": "EuroCuida",
             "category": "cadastro",
             "state": "indisponivel",
             "http": 0,
-            "checked_at": "2026-12-08T10:42:37.291820+00:00"
+            "checked_at": "2026-12-08T22:40:28.671320+00:00"
           },
           {
             "label": "Portal da Drogaria - programas",
             "category": "operador",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:38.027701+00:00"
+            "checked_at": "2026-12-08T22:40:29.343093+00:00"
           },
           {
             "label": "Rede Inova - arquivo XLSX",
             "category": "rede",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:39.574353+00:00"
+            "checked_at": "2026-12-08T22:40:30.732121+00:00"
           },
           {
             "label": "Sou Mais Vida",
             "category": "cadastro",
             "state": "indisponivel",
             "http": 0,
-            "checked_at": "2026-12-08T10:42:40.411663+00:00"
+            "checked_at": "2026-12-08T22:40:31.369515+00:00"
           },
           {
             "label": "Uniao com Voce",
             "category": "cadastro",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:41.186772+00:00"
+            "checked_at": "2026-12-08T22:40:32.147087+00:00"
           },
           {
             "label": "Vale Mais Saude",
             "category": "cadastro",
             "state": "sem_metadados",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:43.299425+00:00"
+            "checked_at": "2026-12-08T22:40:34.103238+00:00"
           },
           {
             "label": "Abrace a Vida",
             "category": "cadastro",
             "state": "sem_metadados",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:45.293948+00:00"
+            "checked_at": "2026-12-08T22:40:36.049928+00:00"
           },
           {
             "label": "AcessAR",
             "category": "cadastro",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:47.489686+00:00"
+            "checked_at": "2026-12-08T22:40:40.071177+00:00"
           },
           {
             "label": "Cuidados Pela Vida",
             "category": "cadastro",
             "state": "sem_metadados",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:49.797684+00:00"
+            "checked_at": "2026-12-08T22:40:41.966492+00:00"
           },
           {
             "label": "EMS Saude",
             "category": "cadastro",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:51.871043+00:00"
+            "checked_at": "2026-12-08T22:40:44.303760+00:00"
           },
           {
             "label": "Durma Bem",
             "category": "cadastro",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:53.526138+00:00"
+            "checked_at": "2026-12-08T22:40:45.712423+00:00"
           },
           {
             "label": "CMED/Anvisa - precos",
             "category": "regulatorio",
             "state": "alterado",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:54.838284+00:00"
+            "checked_at": "2026-12-08T22:40:47.005513+00:00"
           },
           {
             "label": "Farmacia Popular - EANs",
             "category": "regulatorio",
             "state": "indisponivel",
             "http": 403,
-            "checked_at": "2026-12-08T10:42:55.995872+00:00"
+            "checked_at": "2026-12-08T22:40:48.015152+00:00"
           },
           {
             "label": "Lilly Melhor Para Voce",
             "category": "cadastro",
             "state": "indisponivel",
             "http": 403,
-            "checked_at": "2026-12-08T10:42:57.174143+00:00"
+            "checked_at": "2026-12-08T22:40:49.047386+00:00"
           },
           {
             "label": "FazBem",
             "category": "cadastro",
             "state": "indisponivel",
             "http": 403,
-            "checked_at": "2026-12-08T10:42:57.960752+00:00"
+            "checked_at": "2026-12-08T22:40:49.687252+00:00"
           },
           {
             "label": "NovoDia",
             "category": "cadastro",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:42:58.755638+00:00"
+            "checked_at": "2026-12-08T22:40:50.392667+00:00"
           },
           {
             "label": "Rede Inova - listagem",
             "category": "rede",
             "state": "acessivel",
             "http": 200,
-            "checked_at": "2026-12-08T10:43:01.163409+00:00"
+            "checked_at": "2026-12-08T22:40:52.300919+00:00"
           },
           {
             "label": "Saude em Evolucao",
             "category": "cadastro",
             "state": "indisponivel",
             "http": 404,
-            "checked_at": "2026-12-08T10:43:02.155755+00:00"
+            "checked_at": "2026-12-08T22:40:53.180257+00:00"
           }
         ],
         "note": "Disponibilidade tecnica de URLs; nao comprova adesao ou desconto.",
@@ -523,7 +523,7 @@
       },
       "cadastros": {
         "state": "parcial",
-        "checked_at": "2026-12-08T10:43:03.875313+00:00",
+        "checked_at": "2026-12-08T22:40:54.398914+00:00",
         "verified": 9,
         "note": "Links testados tecnicamente; nao valida cadastro de pacientes.",
         "api": {
@@ -532,9 +532,276 @@
         }
       }
     },
-    "finished_at": "2026-12-08T10:43:05.471704+00:00"
+    "finished_at": "2026-12-08T22:40:56.249033+00:00"
   },
   "history": [
+    {
+      "run_id": "48178715412",
+      "attempt": "1",
+      "checked_at": "2026-12-08T22:39:42.183948+00:00",
+      "state": "parcial",
+      "modules": {
+        "geral": {
+          "state": "sem_mudanca",
+          "checked_at": "2026-12-08T22:40:24.330511+00:00",
+          "total": 27976,
+          "source_records": 27976,
+          "changed": 0,
+          "remaining": 0,
+          "retained_obsolete": 0,
+          "source_url": "https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos/arquivos/lista_pmc_20261109_111901662.xlsx/@@download/file",
+          "source_date": "2026-11-09",
+          "revision": "de540611c5806d7a54f26c2b",
+          "note": "Base regulatoria, nao comprova desconto PBM.",
+          "api": {
+            "state": "disponivel",
+            "total": 27976
+          }
+        },
+        "medicamentos": {
+          "state": "parcial",
+          "checked_at": "2026-12-08T22:40:26.270368+00:00",
+          "verified": 3,
+          "changed": 0,
+          "source_records": 3,
+          "unmatched": 0,
+          "not_in_publication": 0,
+          "programs_verified": 1,
+          "source_url": "https://diffucare.epharma.com.br/",
+          "examples": [
+            {
+              "ean": "7898096577697",
+              "name": "Fluxtar SR",
+              "discount": "30% para 1 caixa",
+              "changed": false
+            },
+            {
+              "ean": "7898096577024",
+              "name": "Loncord Retard",
+              "discount": "30% para 1 caixa",
+              "changed": false
+            },
+            {
+              "ean": "7898096578465",
+              "name": "Nyteb",
+              "discount": "30% para 1 caixa",
+              "changed": false
+            }
+          ],
+          "note": "DiffuCare conferido na fonte oficial; outros PBMs precisam de conector publico ou dados revisados. Ausencias nao implicam cancelamento.",
+          "approved": {
+            "state": "sem_dados_aprovados",
+            "checked_at": "2026-12-08T22:40:26.270521+00:00",
+            "note": "Nenhum novo conjunto comercial aprovado."
+          },
+          "api": {
+            "state": "disponivel",
+            "total": 63
+          }
+        },
+        "programas": {
+          "state": "parcial",
+          "checked_at": "2026-12-08T22:40:26.270368+00:00",
+          "verified": 1,
+          "changed": 0,
+          "source_records": 3,
+          "unmatched": 0,
+          "not_in_publication": 0,
+          "programs_verified": 1,
+          "source_url": "https://diffucare.epharma.com.br/",
+          "examples": [
+            {
+              "ean": "7898096577697",
+              "name": "Fluxtar SR",
+              "discount": "30% para 1 caixa",
+              "changed": false
+            },
+            {
+              "ean": "7898096577024",
+              "name": "Loncord Retard",
+              "discount": "30% para 1 caixa",
+              "changed": false
+            },
+            {
+              "ean": "7898096578465",
+              "name": "Nyteb",
+              "discount": "30% para 1 caixa",
+              "changed": false
+            }
+          ],
+          "note": "Vinculos oficialmente conferidos; demais programas aguardam fonte documentada.",
+          "approved": {
+            "state": "sem_dados_aprovados",
+            "checked_at": "2026-12-08T22:40:26.270521+00:00",
+            "note": "Nenhum novo conjunto comercial aprovado."
+          },
+          "api": {
+            "state": "disponivel",
+            "total": 77
+          }
+        },
+        "monitor": {
+          "state": "parcial",
+          "checked_at": "2026-12-08T22:40:54.398868+00:00",
+          "total": 19,
+          "verified": 19,
+          "unavailable": 6,
+          "limited": 0,
+          "links_verified": 9,
+          "checks": [
+            {
+              "label": "DiffuCare",
+              "category": "cadastro",
+              "state": "sem_metadados",
+              "http": 200,
+              "checked_at": "2026-12-08T22:40:27.062415+00:00"
+            },
+            {
+              "label": "EuroCuida",
+              "category": "cadastro",
+              "state": "indisponivel",
+              "http": 0,
+              "checked_at": "2026-12-08T22:40:28.671320+00:00"
+            },
+            {
+              "label": "Portal da Drogaria - programas",
+              "category": "operador",
+              "state": "acessivel",
+              "http": 200,
+              "checked_at": "2026-12-08T22:40:29.343093+00:00"
+            },
+            {
+              "label": "Rede Inova - arquivo XLSX",
+              "category": "rede",
+              "state": "acessivel",
+              "http": 200,
+              "checked_at": "2026-12-08T22:40:30.732121+00:00"
+            },
+            {
+              "label": "Sou Mais Vida",
+              "category": "cadastro",
+              "state": "indisponivel",
+              "http": 0,
+              "checked_at": "2026-12-08T22:40:31.369515+00:00"
+            },
+            {
+              "label": "Uniao com Voce",
+              "category": "cadastro",
+              "state": "acessivel",
+              "http": 200,
+              "checked_at": "2026-12-08T22:40:32.147087+00:00"
+            },
+            {
+              "label": "Vale Mais Saude",
+              "category": "cadastro",
+              "state": "sem_metadados",
+              "http": 200,
+              "checked_at": "2026-12-08T22:40:34.103238+00:00"
+            },
+            {
+              "label": "Abrace a Vida",
+              "category": "cadastro",
+              "state": "sem_metadados",
+              "http": 200,
+              "checked_at": "2026-12-08T22:40:36.049928+00:00"
+            },
+            {
+              "label": "AcessAR",
+              "category": "cadastro",
+              "state": "acessivel",
+              "http": 200,
+              "checked_at": "2026-12-08T22:40:40.071177+00:00"
+            },
+            {
+              "label": "Cuidados Pela Vida",
+              "category": "cadastro",
+              "state": "sem_metadados",
+              "http": 200,
+              "checked_at": "2026-12-08T22:40:41.966492+00:00"
+            },
+            {
+              "label": "EMS Saude",
+              "category": "cadastro",
+              "state": "acessivel",
+              "http": 200,
+              "checked_at": "2026-12-08T22:40:44.303760+00:00"
+            },
+            {
+              "label": "Durma Bem",
+              "category": "cadastro",
+              "state": "acessivel",
+              "http": 200,
+              "checked_at": "2026-12-08T22:40:45.712423+00:00"
+            },
+            {
+              "label": "CMED/Anvisa - precos",
+              "category": "regulatorio",
+              "state": "alterado",
+              "http": 200,
+              "checked_at": "2026-12-08T22:40:47.005513+00:00"
+            },
+            {
+              "label": "Farmacia Popular - EANs",
+              "category": "regulatorio",
+              "state": "indisponivel",
+              "http": 403,
+              "checked_at": "2026-12-08T22:40:48.015152+00:00"
+            },
+            {
+              "label": "Lilly Melhor Para Voce",
+              "category": "cadastro",
+              "state": "indisponivel",
+              "http": 403,
+              "checked_at": "2026-12-08T22:40:49.047386+00:00"
+            },
+            {
+              "label": "FazBem",
+              "category": "cadastro",
+              "state": "indisponivel",
+              "http": 403,
+              "checked_at": "2026-12-08T22:40:49.687252+00:00"
+            },
+            {
+              "label": "NovoDia",
+              "category": "cadastro",
+              "state": "acessivel",
+              "http": 200,
+              "checked_at": "2026-12-08T22:40:50.392667+00:00"
+            },
+            {
+              "label": "Rede Inova - listagem",
+              "category": "rede",
+              "state": "acessivel",
+              "http": 200,
+              "checked_at": "2026-12-08T22:40:52.300919+00:00"
+            },
+            {
+              "label": "Saude em Evolucao",
+              "category": "cadastro",
+              "state": "indisponivel",
+              "http": 404,
+              "checked_at": "2026-12-08T22:40:53.180257+00:00"
+            }
+          ],
+          "note": "Disponibilidade tecnica de URLs; nao comprova adesao ou desconto.",
+          "api": {
+            "state": "disponivel",
+            "total": 19
+          }
+        },
+        "cadastros": {
+          "state": "parcial",
+          "checked_at": "2026-12-08T22:40:54.398914+00:00",
+          "verified": 9,
+          "note": "Links testados tecnicamente; nao valida cadastro de pacientes.",
+          "api": {
+            "state": "disponivel",
+            "total": 14
+          }
+        }
+      },
+      "finished_at": "2026-12-08T22:40:56.249033+00:00"
+    },
     {
       "run_id": "48042294996",
       "attempt": "1",
