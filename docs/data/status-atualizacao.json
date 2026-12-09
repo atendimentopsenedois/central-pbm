@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "latest": {
-    "run_id": "48172274153",
-    "checked_at": "2026-12-08T22:04:43.538324+00:00",
+    "run_id": "48286219582",
+    "checked_at": "2026-12-09T10:56:33.303678+00:00",
     "state": "pendencias",
     "tests": "success",
     "fp": {
       "state": "parcial",
-      "checked_at": "2026-12-08T22:04:41.372688+00:00",
+      "checked_at": "2026-12-09T10:56:30.949694+00:00",
       "revision": "12613-0a0fe161e04b2f5c4bd287cf",
       "document": "Portaria GM/MS Nº 12.613, de 30 de novembro 2026",
       "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao/portaria-gmms-no-12-613-de-30-de-novembro-2026.pdf/@@download/file",
@@ -69,6 +69,74 @@
     }
   },
   "history": [
+    {
+      "run_id": "48286219582",
+      "checked_at": "2026-12-09T10:56:33.303678+00:00",
+      "state": "pendencias",
+      "tests": "success",
+      "fp": {
+        "state": "parcial",
+        "checked_at": "2026-12-09T10:56:30.949694+00:00",
+        "revision": "12613-0a0fe161e04b2f5c4bd287cf",
+        "document": "Portaria GM/MS Nº 12.613, de 30 de novembro 2026",
+        "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao/portaria-gmms-no-12-613-de-30-de-novembro-2026.pdf/@@download/file",
+        "effective": "2026-12-01",
+        "source_records": 27,
+        "verified": 27,
+        "changed": 0,
+        "unmatched": 0,
+        "newer": 0,
+        "missing_examples": [],
+        "changes": [],
+        "dapagliflozina_sp": 205
+      },
+      "checks": {
+        "pbm_import": {
+          "state": "sem_dados_aprovados",
+          "message": "Nenhum cadastro revisado para importar; nao comprova atualizacao comercial"
+        },
+        "health": {
+          "state": "disponivel",
+          "http": 200
+        },
+        "programas": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 77
+        },
+        "medicamentos_pbm": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 63
+        },
+        "cadastros": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 14
+        },
+        "catalogo_geral": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 27976
+        },
+        "fp_ean": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 84
+        },
+        "monitor": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 19
+        },
+        "fp_api": {
+          "state": "confirmado",
+          "http": 200,
+          "cents": 205,
+          "dataset_date": "2026-12-01"
+        }
+      }
+    },
     {
       "run_id": "48172274153",
       "checked_at": "2026-12-08T22:04:43.538324+00:00",
