@@ -1,13 +1,13 @@
 {
   "schema": 2,
   "latest": {
-    "run_id": "48793540287",
-    "checked_at": "2026-12-11T13:36:09.404215+00:00",
+    "run_id": "48887293792",
+    "checked_at": "2026-12-11T22:16:16.547144+00:00",
     "state": "validado_escopo",
     "tests": "success",
     "fp": {
-      "state": "importado",
-      "checked_at": "2026-12-11T13:36:04.468792+00:00",
+      "state": "sem_mudanca",
+      "checked_at": "2026-12-11T22:16:11.580326+00:00",
       "revision": "12613-0a0fe161e04b2f5c4bd287cf",
       "document": "Portaria GM/MS Nº 12.613, de 30 de novembro 2026",
       "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao/portaria-gmms-no-12-613-de-30-de-novembro-2026.pdf/@@download/file",
@@ -15,8 +15,8 @@
       "source_records": 1107,
       "source_items": 41,
       "verified": 1107,
-      "inserted": 756,
-      "updated": 324,
+      "inserted": 0,
+      "updated": 0,
       "changed": 0,
       "unmatched": 0,
       "newer": 0,
@@ -131,8 +131,8 @@
           "sha256": "03ba0e9e5b253f2149fc849c2381fd80f045e4e4f83f54686f507c6f7bec1f98"
         }
       },
-      "schema_migrated": true,
-      "previous_records": 351,
+      "schema_migrated": false,
+      "previous_records": 1107,
       "changes": [],
       "dapagliflozina_sp": 205,
       "sinvastatina_sp": [
@@ -167,7 +167,7 @@
       "medicamentos_pbm": {
         "state": "disponivel",
         "http": 200,
-        "total": 63
+        "total": 1246
       },
       "cadastros": {
         "state": "disponivel",
@@ -182,7 +182,7 @@
       "fp_ean": {
         "state": "disponivel",
         "http": 200,
-        "total": 84
+        "total": 2062
       },
       "monitor": {
         "state": "disponivel",
@@ -208,6 +208,213 @@
     }
   },
   "history": [
+    {
+      "run_id": "48887293792",
+      "checked_at": "2026-12-11T22:16:16.547144+00:00",
+      "state": "validado_escopo",
+      "tests": "success",
+      "fp": {
+        "state": "sem_mudanca",
+        "checked_at": "2026-12-11T22:16:11.580326+00:00",
+        "revision": "12613-0a0fe161e04b2f5c4bd287cf",
+        "document": "Portaria GM/MS Nº 12.613, de 30 de novembro 2026",
+        "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao/portaria-gmms-no-12-613-de-30-de-novembro-2026.pdf/@@download/file",
+        "effective": "2026-12-01",
+        "source_records": 1107,
+        "source_items": 41,
+        "verified": 1107,
+        "inserted": 0,
+        "updated": 0,
+        "changed": 0,
+        "unmatched": 0,
+        "newer": 0,
+        "coverage_complete": true,
+        "coverage_by_uf": {
+          "AC": {
+            "count": 41,
+            "sha256": "c77f3749d32ece6bd7271c8de76aa825fb2459991e0c19503138cd055ecbf223"
+          },
+          "AL": {
+            "count": 41,
+            "sha256": "8f54f7c1d3404655a36b7ac48831c7e79e6e78a3ba856bd128fb1bcd8e9c855c"
+          },
+          "AM": {
+            "count": 41,
+            "sha256": "6848c29248fcb2def06d029eba75e509a552f2b1ad81493ca7c57b4e14d518a6"
+          },
+          "AP": {
+            "count": 41,
+            "sha256": "ac7724c601cb0236e8cbcb75185e545349fa2d5b7bd237f0d63e6bd18569d49c"
+          },
+          "BA": {
+            "count": 41,
+            "sha256": "49947e2deedd274bd3098a42479fe071bcfd315d640873bf29e0a84b1fcc4227"
+          },
+          "CE": {
+            "count": 41,
+            "sha256": "b3de7e4b6d77b540e4b89f4360a1ddd32b559986ec6afc8d622c440b449bda53"
+          },
+          "DF": {
+            "count": 41,
+            "sha256": "415e4dca7e928727b3b198f4b530f1a8ba7694ab36fae1bcab93331c1d315565"
+          },
+          "ES": {
+            "count": 41,
+            "sha256": "e2a5550e947176545c19c9b3fd5bc141dcfb3a6059bce1d4bb05e33c14c9f0d9"
+          },
+          "GO": {
+            "count": 41,
+            "sha256": "b18a9dffde69a1a08d3283c325cd39bd4a24359125847ca456e008331422f5a8"
+          },
+          "MA": {
+            "count": 41,
+            "sha256": "f736c69a5f59a1948729931c7b0989a2088113c8b997ee57bb84502f521ade57"
+          },
+          "MG": {
+            "count": 41,
+            "sha256": "517c79293ffb2c6a2dfb2276e5725bf221facba2d57e029a1123b124937d9c0f"
+          },
+          "MS": {
+            "count": 41,
+            "sha256": "0b8e635c9da89d5cd334d7028626da6695f8312687bf46b5414358ffb9c6057b"
+          },
+          "MT": {
+            "count": 41,
+            "sha256": "129e457bb7e2c9fe08b95fbb85ec72593ca01a27912e116825d0d1a1fb78955b"
+          },
+          "PA": {
+            "count": 41,
+            "sha256": "42f9d4f019ee8ab55ed42dc28330727ac308333b7d043a71046cc819c7a0777f"
+          },
+          "PB": {
+            "count": 41,
+            "sha256": "d2141b520278c0793bcc624fc66896d1442a78f1716b206ad288c19dff14d104"
+          },
+          "PE": {
+            "count": 41,
+            "sha256": "6f4c57f51c7124851a0fe7a8a18a01c65897c59133b1e1455a70376bb8b347c3"
+          },
+          "PI": {
+            "count": 41,
+            "sha256": "f087fe6bcd88653998b5e965ba840c65fa94feb389d36b2167863ce6a0d1c667"
+          },
+          "PR": {
+            "count": 41,
+            "sha256": "876bcc38c66cfaeb4f1323f2cfa0b74631b24c26bf9a1795cb47ea511d007def"
+          },
+          "RJ": {
+            "count": 41,
+            "sha256": "a83047a1e4c97d8ba0cef9cea9a86da587e28f15b4d750af942447dde49c3724"
+          },
+          "RN": {
+            "count": 41,
+            "sha256": "0e78ec6a1214f8be1e4ee51f5176d49050507ed2898e6c03f755c283f15f7607"
+          },
+          "RO": {
+            "count": 41,
+            "sha256": "bf6630c0884138153d97fdc8f5b6a0d70d78be1932fc84b738f52620ba434294"
+          },
+          "RR": {
+            "count": 41,
+            "sha256": "90fd6bd26f260d7848402eb394f31c9c01cd98ba59efce3a4539092ec3aa1708"
+          },
+          "RS": {
+            "count": 41,
+            "sha256": "78f5db8fe3f8b4b2f1860eb6b625f65c0ed34887015f54cc1541efeb6b7cf5db"
+          },
+          "SC": {
+            "count": 41,
+            "sha256": "33d3d5f68e4c7859ebc4bc96e890fccf76e85e475882ea4fc7369cc4f5b68ce2"
+          },
+          "SE": {
+            "count": 41,
+            "sha256": "f7e5cb3c7f83786379f7cd0ffdd3b59ba0aeed3cfb439244eb8c59e2c4695a23"
+          },
+          "SP": {
+            "count": 41,
+            "sha256": "21ad25d5b6c12cf992531ca553b7bb49998b54b5b09eb29317763aa4957d4969"
+          },
+          "TO": {
+            "count": 41,
+            "sha256": "03ba0e9e5b253f2149fc849c2381fd80f045e4e4f83f54686f507c6f7bec1f98"
+          }
+        },
+        "schema_migrated": false,
+        "previous_records": 1107,
+        "changes": [],
+        "dapagliflozina_sp": 205,
+        "sinvastatina_sp": [
+          {
+            "item": "Sinvastatina 10 mg",
+            "cents": 17
+          },
+          {
+            "item": "Sinvastatina 20 mg",
+            "cents": 17
+          },
+          {
+            "item": "Sinvastatina 40 mg",
+            "cents": 28
+          }
+        ]
+      },
+      "checks": {
+        "pbm_import": {
+          "state": "sem_dados_aprovados",
+          "message": "Nenhum cadastro revisado para importar; nao comprova atualizacao comercial"
+        },
+        "health": {
+          "state": "disponivel",
+          "http": 200
+        },
+        "programas": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 77
+        },
+        "medicamentos_pbm": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 1246
+        },
+        "cadastros": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 14
+        },
+        "catalogo_geral": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 28106
+        },
+        "fp_ean": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 2062
+        },
+        "monitor": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 19
+        },
+        "fp_api": {
+          "state": "confirmado",
+          "coverage_verified": true,
+          "verified_ufs": 27,
+          "verified_records": 1107,
+          "expected_records": 1107,
+          "missing_ufs": [],
+          "cents": 205,
+          "dataset_date": "2026-12-01",
+          "sinvastatina_search": true,
+          "sinvastatina_sp": {
+            "sinvastatina10mg": 17,
+            "sinvastatina20mg": 17,
+            "sinvastatina40mg": 28
+          }
+        }
+      }
+    },
     {
       "run_id": "48793540287",
       "checked_at": "2026-12-11T13:36:09.404215+00:00",
