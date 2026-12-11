@@ -43,7 +43,7 @@ async function load(){const current=++state.requestId;const c=configs[state.view
     if(state.view==='monitor'){d={total:d.items.length,items:d.items.filter(x=>!state.q||(x.label+' '+x.url).toLowerCase().includes(state.q.toLowerCase())),page:1,page_size:d.items.length};}
     const tr=create('tr');for(const text of (state.view==='fp'&&state.fpMode==='values'?valueColumns:c.columns))tr.append(create('th','',text));el('results').querySelector('thead').append(tr);
     const body=el('results').querySelector('tbody');for(const item of d.items??[]){const row=create('tr');renderRow(row,item);body.append(row);}
-    const total=state.view==='monitor'?d.items.length:d.total;state.total=total;el('total').textContent=total.toLocaleString('pt-BR');el('empty').classList.toggle('hidden',total===0);
+    const total=state.view==='monitor'?d.items.length:d.total;state.total=total;el('total').textContent=total.toLocaleString('pt-BR');el('empty').classList.toggle('hidden',total===0);el('empty').textContent=state.view==='fp'?'Nenhum registro encontrado na base consultada. Confira filtros e Status; a ausência não comprova exclusão do programa.':'Nenhum registro nesta consulta. Verifique os filtros ou a cobertura da fonte.';
     const max=Math.max(1,Math.ceil((d.total||0)/(d.page_size||state.size)));
     el('page').textContent=`Página ${state.view==='monitor'?1:state.page} de ${state.view==='monitor'?1:max}`;
     el('prev').disabled=state.view==='monitor'||state.page<=1;el('next').disabled=state.view==='monitor'||state.page>=max;
@@ -116,21 +116,25 @@ function renderModuleStatus(view,pack){
   const badge=el('fp-update-state'),out=el('fp-status-output'),detail=el('fp-audit-detail'),actions=el('fp-status-actions');
   const working=health?.db==='vinculado'&&health?.schema==='ok';
   const active=run&&['queued','in_progress','waiting','requested','pending'].includes(run.status);
-  const current=view==='fp'?live?.items?.find(x=>x.uf==='SP'&&slug(x.item)==='dapagliflozina10mg'):null;
-  const agrees=current&&typeof d?.dapagliflozina_sp==='number'&&current.cents===d.dapagliflozina_sp;
+  const fpUf=view==='fp'?(live?.items?.[0]?.uf||state.uf):null;
+  const coverage=audit?.checks?.fp_api;
+  const complete=view==='fp'&&d?.coverage_complete===true&&coverage?.coverage_verified===true&&coverage.verified_ufs===27&&coverage.verified_records===d.source_records&&live?.total===d.coverage_by_uf?.[fpUf]?.count&&live?.items?.length===live?.total&&live.items.every(x=>x.dataset_date===d.effective&&x.source_url===d.source_url);
+  const stale=view==='fp'&&d?.checked_at&&Date.now()-Date.parse(d.checked_at)>36*3600000;
   const apiOk=working&&Array.isArray(live?.items);
   let s=!d?'Não verificado':label(d.state);
   if(view==='fp'&&d){
-    if(d.state==='parcial'&&agrees)s='Atualização parcial';
-    else if(['importado','sem_mudanca'].includes(d.state)&&agrees&&apiOk)s='Atualizado';
-    else if(d.state==='configuracao_pendente')s='Configuração pendente';
+    if(d.state==='configuracao_pendente')s='Configuração pendente';
+    else if(d.state==='falha')s='Falha na atualização';
+    else if(complete&&apiOk&&!stale)s='Tabela integral validada';
+    else if(stale)s='Verificação desatualizada';
+    else s='Base incompleta ou não validada';
   }
   if(active)s=run.status==='queued'?'Na fila':'Em execução';
   else if(!apiOk)s='API não confirmada';
   badge.textContent=s;
-  badge.dataset.state=active?'running':!apiOk||!d||d.state==='falha'?'warn':d.state==='parcial'||d.state==='limitado'?'partial':'ok';
+  badge.dataset.state=active?'running':!apiOk||!d||d.state==='falha'?'warn':view==='fp'&&(!complete||stale)||d.state==='parcial'||d.state==='limitado'?'partial':'ok';
   out.textContent='API: '+(apiOk?'disponível':'não confirmada')+' · Última coleta: '+fmtDate(d?.checked_at||audit?.finished_at||audit?.checked_at)
-    +(view==='fp'?(current?' · Dapagliflozina/SP: '+money(current.cents):''):(typeof live?.total==='number'?' · '+live.total.toLocaleString('pt-BR')+' registros':Array.isArray(live?.items)&&view==='monitor'?' · '+live.items.length+' fontes':''));
+    +(view==='fp'?(typeof live?.total==='number'?' · '+fpUf+': '+live.total+' apresentações'+(d?.source_items?' de '+d.source_items:''):'')+(complete?' · 27 UFs conferidas':''):(typeof live?.total==='number'?' · '+live.total.toLocaleString('pt-BR')+' registros':Array.isArray(live?.items)&&view==='monitor'?' · '+live.items.length+' fontes':''));
   actions.replaceChildren();
   const runId=run?.id||latest?.run_id;
   if(/^\d+$/.test(String(runId)))actionLink(actions,active?'Acompanhar execução ↗':'Ver execução ↗',GH+'/actions/runs/'+runId);
@@ -140,7 +144,9 @@ function renderModuleStatus(view,pack){
   if(!d){textLine(detail,'Nenhuma auditoria publicada para este módulo. Atualize pelo GitHub e consulte novamente.','muted');return;}
   if(latest?.state==='limitado'||latest?.fp?.state==='limitado')textLine(detail,'A tentativa mais recente respeitou o intervalo de proteção. Os dados da coleta anterior foram preservados.','muted');
   if(view==='fp'){
-    textLine(detail,'Farmácia Popular: '+label(d.state)+' · '+(d.verified??0)+' registros verificados · '+(d.changed??0)+' alterações.');
+    textLine(detail,'Farmácia Popular: '+label(d.state)+' · '+(d.verified??0)+' registros D1 verificados · '+(d.inserted??0)+' incluídos · '+(d.changed??0)+' valores alterados.');
+    textLine(detail,complete?'Cobertura: '+d.source_items+' apresentações × 27 UFs = '+d.source_records+' registros. API conferida integralmente.':'Cobertura integral ainda não comprovada. Ausência de um medicamento na pesquisa não comprova exclusão do programa.','muted');
+    if(d.sinvastatina_sp?.length)textLine(detail,'Teste Sinvastatina/SP: '+d.sinvastatina_sp.map(x=>x.item+' '+money(x.cents)).join(' · '));
     if(d.document)textLine(detail,d.document+' · Vigência: '+(d.effective||'não confirmada'));
     if(d.message)textLine(detail,d.message,'muted');
     if(d.changes?.length){const dt=create('details');dt.append(create('summary','','Alterações verificadas'));const ul=create('ul');for(const x of d.changes)ul.append(create('li','',x.item+' · '+x.uf+': '+money(x.old)+' → '+money(x.new)));dt.append(ul);detail.append(dt);}
@@ -184,7 +190,7 @@ async function checkModuleStatus(){
   try{
     const base=String(window.PBM_API_BASE||'').trim().replace(/\/+$/,'');
     if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(base))throw Error('URL da API inválida');
-    const endpoint=view==='fp'?'/api/fp-values?q=dapagliflozina&uf=SP&page=1&size=10':configs[view].endpoint+(view==='monitor'?'':'?size=1');
+    const endpoint=view==='fp'?'/api/fp-values?uf='+encodeURIComponent(state.uf)+'&page=1&size=100':configs[view].endpoint+(view==='monitor'?'':'?size=1');
     const result=await Promise.allSettled([fetchStatus(RAW+config.file),fetchStatus(base+endpoint),fetchStatus(base+'/api/health'),fetchStatus(GH_API+config.workflow+'/runs?per_page=1')]);
     const [report,live,health,runs]=result.map(x=>x.status==='fulfilled'?x.value:null);
     const pack={report,live,health,run:runs?.workflow_runs?.[0],at:Date.now()};

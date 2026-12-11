@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from scripts.fp_sync_official import discover,parse_table_rows,plan,UFS,credentials,ConfigError
+from scripts.fp_sync_official import discover,parse_table_rows,plan,UFS,credentials,ConfigError,complete_annex,coverage_digest,text_vectors
 
 def fixture():
     rows=[["DIABETES","",*UFS]]
@@ -35,6 +35,25 @@ class FPTests(unittest.TestCase):
         self.assertEqual(len(matched),810)
         self.assertFalse(missing or newer)
         self.assertTrue(matched[0]["old_date"].startswith("AMOSTRA"))
+    def test_insert_missing(self):
+        source=parse_table_rows(fixture())
+        found,missing,newer=plan(source,source[:27],"2026-12-01")
+        self.assertEqual(len(found),27)
+        self.assertEqual(len(missing),783)
+        self.assertTrue(all("cents" in x and "indication" in x for x in missing))
+        self.assertFalse(newer)
+    def test_independent_vectors(self):
+        vals=["0,20"]*27
+        line=".Atenolol 25 mg .1 (um) comprimido "+" ".join("."+x for x in vals)
+        self.assertEqual(text_vectors(line),[(20,)*27])
+    def test_incomplete_vector(self):
+        tables=fixture()
+        raw="\n".join(".1 (um) comprimido "+" ".join("."+v for v in r[2:]) for r in tables[0][1:])
+        self.assertEqual(len(complete_annex(tables,raw,12614)),810)
+        with self.assertRaises(RuntimeError):complete_annex(tables,raw+"\n.1 (um) comprimido "+" .0,30"*27,12614)
+    def test_digest_detects_value(self):
+        row={"item":"Sinvastatina 10 mg","unit":"1 (um) comprimido","indication":"Dislipidemia","uf":"SP","cents":17,"dataset_date":"2026-12-01","source_url":"https://www.gov.br"}
+        self.assertNotEqual(coverage_digest([row]),coverage_digest([{**row,"cents":18}]))
     def test_missing_config(self):
         with patch.dict("os.environ",{},clear=True):
             with self.assertRaisesRegex(ConfigError,"CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_FP_D1_TOKEN"):
