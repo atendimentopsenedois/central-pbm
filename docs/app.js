@@ -18,11 +18,12 @@ function addMixed(tr,main,sub){const td=create('td');td.append(create('div','pri
 function safeHref(v){try{const u=new URL(String(v));if(u.protocol==='https:'&&!u.username&&!u.password&&u.hostname.includes('.')&&!/^(localhost|127\.|10\.|192\.168\.)/.test(u.hostname))return u.href;}catch{}return '';}
 function linkCell(tr,url,label='Abrir fonte'){const td=create('td');const href=safeHref(url);if(href){const a=create('a','btn-link',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer nofollow';td.append(a);}else td.append(create('span','muted','Indisponível'));tr.append(td);}
 function dotStatus(s){const cl=String(s||'').replace(/[^a-z_]/g,'');return create('span','monitor-state state-'+cl,s||'Não verificado');}
+function eanCell(tr,x){const s=String(x.status||'');let sub='';if(!x.ean)sub='EAN não identificado';else if(s.includes('digito/formato divergente'))sub='Código publicado divergente';else if(s.includes('EAN identificado por CMED'))sub='EAN CMED · confirmar no PBM';else if(s.includes('EAN identificado por lista'))sub='EAN por lista da rede';else if(s.includes('Identificacao comercial por EAN exato'))sub='EAN oficial · cadastro CMED';else if(x.source_key?.includes('rede_inova'))sub='EAN publicado pela rede';else if(x.source_key==='fp')sub='EAN publicado pelo MS';addMixed(tr,x.ean||'—',sub);tr.lastElementChild.title=s;}
 function renderRow(tr,x){switch(state.view){
   case 'programas':addMixed(tr,x.program,x.category);addTextCell(tr,x.manufacturer);addTextCell(tr,x.platform,'primary-cell');addMixed(tr,x.dataset_date||'Data não informada',x.evidence||'Vigência pendente');linkCell(tr,x.source_url);const r=registrationFor(x.program,x.manufacturer);linkCell(tr,r?.registration_url,'Cadastro ↗');break;
-  case 'medicamentos':addMixed(tr,x.name,x.presentation||x.ingredient||x.status);addTextCell(tr,x.manufacturer);addTextCell(tr,x.program||'Não informado');addTextCell(tr,x.authorizer||'Não informado');addTextCell(tr,x.ean||'—');addMixed(tr,x.discount||'Sujeito a consulta',x.source_key==='pbm_capturas_portaldopbm'?'Estimativa histórica — não garantida':x.source_key?.includes('rede_inova')?'Informado por rede — confirmar':'Confirmar no programa');linkCell(tr,x.source_url,'Fonte');const rm=registrationFor(x.program,x.manufacturer);linkCell(tr,rm?.registration_url,'Cadastro ↗');break;
+  case 'medicamentos':addMixed(tr,x.name,x.presentation||x.ingredient||x.status);addTextCell(tr,x.manufacturer);addTextCell(tr,x.program||'Não informado');addTextCell(tr,x.authorizer||'Não informado');eanCell(tr,x);addMixed(tr,x.discount||'Sujeito a consulta',x.source_key==='pbm_capturas_portaldopbm'?'Estimativa histórica — não garantida':x.source_key?.includes('rede_inova')?'Informado por rede — confirmar':'Confirmar no programa');linkCell(tr,x.source_url,'Fonte');const rm=registrationFor(x.program,x.manufacturer);linkCell(tr,rm?.registration_url,'Cadastro ↗');break;
   case 'geral':addMixed(tr,x.name,x.presentation);addTextCell(tr,x.ingredient||'—');addTextCell(tr,x.manufacturer||'—');addMixed(tr,x.ean||'—',x.registration||'');linkCell(tr,x.source_url);break;
-  case 'fp':if(state.fpMode==='values'){addTextCell(tr,x.item,'primary-cell');addTextCell(tr,x.indication||'—');addTextCell(tr,x.unit);addTextCell(tr,x.uf);addMixed(tr,Number(x.cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),x.dataset_date||'Tabela de referência; não é preço ao paciente');linkCell(tr,x.source_url);}else{addMixed(tr,x.name,x.presentation);addTextCell(tr,x.ingredient||'—');addTextCell(tr,x.manufacturer||'—');addTextCell(tr,x.ean||'—');linkCell(tr,x.source_url);}break;
+  case 'fp':if(state.fpMode==='values'){addTextCell(tr,x.item,'primary-cell');addTextCell(tr,x.indication||'—');addTextCell(tr,x.unit);addTextCell(tr,x.uf);addMixed(tr,Number(x.cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),x.dataset_date||'Tabela de referência; não é preço ao paciente');linkCell(tr,x.source_url);}else{addMixed(tr,x.name,x.presentation);addTextCell(tr,x.ingredient||'—');addTextCell(tr,x.manufacturer||'—');eanCell(tr,x);linkCell(tr,x.source_url);}break;
   case 'cadastros':addMixed(tr,x.program,x.note);addTextCell(tr,x.manufacturer);addTextCell(tr,x.kind);addTextCell(tr,x.checked_at||'Não informada');linkCell(tr,x.registration_url,'Acessar cadastro ↗');break;
   case 'monitor':addMixed(tr,x.label,x.category||'');addTextCell(tr,fmtDate(x.checked_at));const td=create('td');td.append(dotStatus(x.state));tr.append(td);addTextCell(tr,fmtDate(x.last_changed));addTextCell(tr,x.error||'—');break;
 }}
@@ -56,7 +57,7 @@ el('filter').addEventListener('change',e=>{state.filter=e.target.value;state.pag
 el('clear').addEventListener('click',()=>{state.q='';state.filter='todos';state.page=1;el('q').value='';el('filter').value='todos';void load();});
 el('prev').addEventListener('click',()=>{if(state.page>1){state.page--;void load();}});el('next').addEventListener('click',()=>{if(state.page*state.size<state.total){state.page++;void load();}});
 for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>selectView(b.dataset.view));
-for(const b of document.querySelectorAll('[data-fp-mode]'))b.addEventListener('click',()=>{state.fpMode=b.dataset.fpMode;state.page=1;el('uf-wrap').classList.toggle('hidden',state.fpMode!=='values');el('section-title').textContent=state.fpMode==='values'?'Valores de referência por UF':'Medicamentos / EAN';el('q').placeholder=state.fpMode==='values'?'Buscar medicamento na tabela de valores por UF…':'Medicamento ou EAN…';document.querySelectorAll('[data-fp-mode]').forEach(x=>x.className='btn '+(x.dataset.fpMode===state.fpMode?'primary':'subtle'));void load();});
+for(const b of document.querySelectorAll('[data-fp-mode]'))b.addEventListener('click',()=>{state.fpMode=b.dataset.fpMode;state.page=1;el('uf-wrap').classList.toggle('hidden',state.fpMode!=='values');el('section-title').textContent=state.fpMode==='values'?'Valores de referência por UF':'Medicamentos / EAN';el('q').placeholder=state.fpMode==='values'?'Buscar medicamento na tabela de valores por UF…':'Medicamento ou EAN…';document.querySelectorAll('[data-fp-mode]').forEach(x=>x.className='btn '+(x.dataset.fpMode===state.fpMode?'primary':'subtle'));configureModuleControls('fp');banner(state.fpMode==='values'?'Valores de referência por UF; não são valores pagos pelo consumidor.':'EANs publicados pelo Ministério da Saúde; identificação comercial CMED quando inequívoca. Consulte o autorizador.');void load();});
 const uf=el('uf');for(const x of 'AC AL AP AM BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' '))uf.add(new Option(x,x));uf.value='SP';uf.addEventListener('change',e=>{state.uf=e.target.value;state.page=1;void load();});
 
 
@@ -69,17 +70,19 @@ const RAW='https://raw.githubusercontent.com/atendimentopsenedois/central-pbm/ma
 const GH_API='https://api.github.com/repos/atendimentopsenedois/central-pbm/actions/workflows/';
 const UPDATE_CONFIG={
   fp:{family:'fp',workflow:'atualizar-farmacia-popular.yml',file:'status-atualizacao.json',source:'https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/legislacao'},
-  catalogos:{family:'catalogos',workflow:'atualizar-catalogos.yml',file:'status-catalogos.json',source:'https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos'}
+  catalogos:{family:'catalogos',workflow:'atualizar-catalogos.yml',file:'status-catalogos.json',source:'https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos'},
+  ean:{family:'ean',workflow:'atualizar-eans.yml',file:'status-eans.json',source:'https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/codigos-de-barras'}
 };
 const labelMap={validado:'Validado',validado_escopo:'Validação concluída',pendencias:'Pendências',importado:'Importado',sem_mudanca:'Sem alteração',parcial:'Atualização parcial',falha:'Falha',limitado:'Limite de atualização',disponivel:'Disponível',confirmado:'Confirmado',nao_confirmado:'Não confirmado',verificado:'Verificado',acessivel:'Acessível',alterado:'Alteração detectada',sem_metadados:'Sem metadados',indisponivel:'Indisponível',nao_homologado:'Fonte não homologada',sem_dados_aprovados:'Sem novos dados aprovados',somente_manual:'Somente manual',bloqueado:'Configuração pendente',configuracao_pendente:'Configuração pendente',nao_executado:'Não executado'};
 const label=x=>labelMap[x]||String(x||'Não verificado');
-const familyFor=v=>v==='fp'?'fp':'catalogos';
+const statusView=()=>state.view==='fp'&&state.fpMode==='products'?'fp_ean':state.view;
+const familyFor=v=>v==='fp'?'fp':v==='fp_ean'||v==='medicamentos'?'ean':'catalogos';
 const updateFor=v=>UPDATE_CONFIG[familyFor(v)];
 const money=c=>typeof c==='number'?(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'não confirmado';
 let busy=false,serial=0;
 const statusCache=new Map();
 function configureModuleControls(view){
-  const config=updateFor(view);
+  const config=updateFor(statusView());
   el('fp-row').classList.remove('hidden');
   el('fp-row').classList.toggle('is-fp',view==='fp');
   el('fp-force-update').href=GH+'/actions/workflows/'+config.workflow;
@@ -110,7 +113,7 @@ function moduleData(report,view){
   return {audit:chosen,data:chosen?.modules?.[view]};
 }
 function renderModuleStatus(view,pack){
-  if(state.view!==view)return;
+  if(statusView()!==view)return;
   const {report,live,health,run}=pack;
   const latest=report?.latest,{audit,data:d}=moduleData(report,view),config=updateFor(view);
   const badge=el('fp-update-state'),out=el('fp-status-output'),detail=el('fp-audit-detail'),actions=el('fp-status-actions');
@@ -129,10 +132,11 @@ function renderModuleStatus(view,pack){
     else if(stale)s='Verificação desatualizada';
     else s='Base incompleta ou não validada';
   }
+  if(view==='fp_ean'&&d)s=d.coverage_complete&&live?.total===d.total&&apiOk?'Lista EAN integral conferida':d.state==='falha'?'Falha na atualização':'Cobertura EAN não confirmada';
   if(active)s=run.status==='queued'?'Na fila':'Em execução';
   else if(!apiOk)s='API não confirmada';
   badge.textContent=s;
-  badge.dataset.state=active?'running':!apiOk||!d||d.state==='falha'?'warn':view==='fp'&&(!complete||stale)||d.state==='parcial'||d.state==='limitado'?'partial':'ok';
+  badge.dataset.state=active?'running':!apiOk||!d||d.state==='falha'?'warn':view==='fp'&&(!complete||stale)||view==='fp_ean'&&(!d.coverage_complete||live?.total!==d.total||d.invalid_gtin>0)||d.state==='parcial'||d.state==='limitado'?'partial':'ok';
   out.textContent='API: '+(apiOk?'disponível':'não confirmada')+' · Última coleta: '+fmtDate(d?.checked_at||audit?.finished_at||audit?.checked_at)
     +(view==='fp'?(typeof live?.total==='number'?' · '+fpUf+': '+live.total+' apresentações'+(d?.source_items?' de '+d.source_items:''):'')+(complete?' · 27 UFs conferidas':''):(typeof live?.total==='number'?' · '+live.total.toLocaleString('pt-BR')+' registros':Array.isArray(live?.items)&&view==='monitor'?' · '+live.items.length+' fontes':''));
   actions.replaceChildren();
@@ -150,6 +154,15 @@ function renderModuleStatus(view,pack){
     if(d.document)textLine(detail,d.document+' · Vigência: '+(d.effective||'não confirmada'));
     if(d.message)textLine(detail,d.message,'muted');
     if(d.changes?.length){const dt=create('details');dt.append(create('summary','','Alterações verificadas'));const ul=create('ul');for(const x of d.changes)ul.append(create('li','',x.item+' · '+x.uf+': '+money(x.old)+' → '+money(x.new)));dt.append(ul);detail.append(dt);}
+  }else if(view==='fp_ean'){
+    textLine(detail,(d.total??0)+' registros de códigos · '+(d.cmed_matches??0)+' identificações comerciais por EAN CMED · '+(d.invalid_gtin??0)+' códigos publicados com divergência de dígito/formato.');
+    for(const [k,x] of Object.entries(d.categories||{})){textLine(detail,k+': '+x.unique+' vínculos · publicação '+x.source_date);if(safeHref(x.source_url))actionLink(detail,'Lista oficial ↗',safeHref(x.source_url));}
+    if(d.note)textLine(detail,d.note,'muted');
+  }else if(view==='medicamentos'){
+    textLine(detail,(d.with_ean??0)+' registros com EAN · '+(d.missing_ean??0)+' sem EAN.');
+    for(const [k,title] of [['rede','Rede Inova (lista da rede)'],['vale','Vale Mais Saúde (programa)'],['historico','Registros históricos'],['cmed','CMED/Anvisa']]){const x=audit?.modules?.[k];if(x){textLine(detail,title+': '+label(x.state)+(typeof x.total==='number'?' · '+x.total+' registros':'')+(typeof x.pending==='number'?' · '+x.pending+' EANs pendentes':'')+(x.source_date?' · '+x.source_date:''));if(x.note)textLine(detail,x.note,'muted');if(safeHref(x.source_url))actionLink(detail,'Fonte ↗',safeHref(x.source_url));}}
+    textLine(detail,d.note||'Cobertura documental; confirme no autorizador.','muted');
+    actionLink(detail,'Auditoria das demais fontes ↗',GH+'/actions/workflows/atualizar-catalogos.yml');
   }else{
     const parts=[];
     if(typeof d.verified==='number')parts.push(d.verified+' verificados');
@@ -176,11 +189,11 @@ function renderModuleStatus(view,pack){
   hist.append(ul);detail.append(hist);
 }
 async function checkModuleStatus(){
-  const view=state.view,config=updateFor(view),panel=el('fp-status-panel'),btn=el('fp-check-status');
+  const view=statusView(),config=updateFor(view),panel=el('fp-status-panel'),btn=el('fp-check-status'),cacheKey=view==='fp'?view+'-'+state.uf:view;
   panel.classList.remove('hidden');btn.setAttribute('aria-expanded','true');
-  const cached=statusCache.get(view);
+  const cached=statusCache.get(cacheKey);
   if(cached&&Date.now()-cached.at<60000){renderModuleStatus(view,cached);return;}
-  const throttleKey='central-pbm-status-'+view;
+  const throttleKey='central-pbm-status-'+cacheKey;
   let prev=0;try{prev=Number(localStorage.getItem(throttleKey)||0)}catch{}
   if(Date.now()-prev<60000){if(cached)renderModuleStatus(view,cached);else el('fp-status-output').textContent='Consulta limitada a uma por minuto neste módulo. Acompanhe a execução pelo GitHub.';return;}
   if(busy)return;
@@ -190,12 +203,12 @@ async function checkModuleStatus(){
   try{
     const base=String(window.PBM_API_BASE||'').trim().replace(/\/+$/,'');
     if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(base))throw Error('URL da API inválida');
-    const endpoint=view==='fp'?'/api/fp-values?uf='+encodeURIComponent(state.uf)+'&page=1&size=100':configs[view].endpoint+(view==='monitor'?'':'?size=1');
+    const endpoint=view==='fp'?'/api/fp-values?uf='+encodeURIComponent(state.uf)+'&page=1&size=100':view==='fp_ean'?'/api/fp?size=1':configs[view].endpoint+(view==='monitor'?'':'?size=1');
     const result=await Promise.allSettled([fetchStatus(RAW+config.file),fetchStatus(base+endpoint),fetchStatus(base+'/api/health'),fetchStatus(GH_API+config.workflow+'/runs?per_page=1')]);
     const [report,live,health,runs]=result.map(x=>x.status==='fulfilled'?x.value:null);
     const pack={report,live,health,run:runs?.workflow_runs?.[0],at:Date.now()};
-    statusCache.set(view,pack);
-    if(id===serial&&state.view===view){renderModuleStatus(view,pack);if(health&&live)void load();}
+    statusCache.set(cacheKey,pack);
+    if(id===serial&&statusView()===view){renderModuleStatus(view,pack);if(health&&live)void load();}
   }catch(e){if(id===serial)el('fp-status-output').textContent='Falha de consulta: '+e.message;}
   finally{busy=false;btn.disabled=false;}
 }

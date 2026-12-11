@@ -1,0 +1,94 @@
+name: Atualizar EANs e ampliar cobertura PBM
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 12 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/ean_sync.py'
+      - 'tests/ean_sync_tests.py'
+      - '.github/workflows/atualizar-eans.yml'
+permissions:
+  contents: read
+concurrency:
+  group: central-pbm-eans
+  cancel-in-progress: false
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-fp.txt openpyxl==3.1.5
+      - name: Testar integridade dos identificadores
+        run: |
+          python -m py_compile scripts/ean_sync.py
+          PYTHONPATH=scripts python -m unittest discover -s tests -p ean_sync_tests.py -v
+      - name: Importar fontes e conferir EANs
+        id: sync
+        continue-on-error: true
+        env:
+          CLOUDFLARE_FP_D1_TOKEN: ${{ secrets.CLOUDFLARE_FP_D1_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID || secrets.CLOUDFLARE_D1_DATABASE_ID }}
+          PBM_API_URL: ${{ vars.PBM_API_URL }}
+        run: python scripts/ean_sync.py
+      - name: Garantir relatorio
+        if: always()
+        run: |
+          python - <<'PY'
+          import json,pathlib,os,datetime
+          p=pathlib.Path('ean-report.json')
+          if not p.exists():
+              p.write_text(json.dumps({'run_id':os.environ['GITHUB_RUN_ID'],'attempt':os.environ['GITHUB_RUN_ATTEMPT'],'checked_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'state':'pendencias','modules':{},'message':'Inicializacao ou testes falharam.'}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ean-auditoria-${{ github.run_attempt }}
+          path: ean-report.json
+          retention-days: 30
+      - name: Sinalizar falhas
+        if: always()
+        run: test "${{ steps.sync.outcome }}" = success
+  publicar:
+    if: always()
+    needs: atualizar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: ean-auditoria-${{ github.run_attempt }}
+          path: .audit
+      - name: Publicar auditoria
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('docs/data/status-eans.json')
+          r=json.loads(pathlib.Path('.audit/ean-report.json').read_text())
+          old=json.loads(p.read_text()) if p.exists() else {}
+          hist=[r]+[x for x in old.get('history',[]) if (x.get('run_id'),x.get('attempt'))!=(r.get('run_id'),r.get('attempt'))]
+          last=old.get('last_collection') if r.get('state')=='limitado' else r
+          p.write_text(json.dumps({'schema':1,'latest':r,'last_collection':last,'history':hist[:30]},ensure_ascii=False,indent=2)+'\n')
+          PY
+            git add docs/data/status-eans.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Atualizar auditoria EANs [skip ci]"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
