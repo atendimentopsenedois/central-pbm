@@ -1,0 +1,51 @@
+name: Diagnostico de EAN e fontes (somente leitura)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/diagnostico-ean.yml']
+permissions:
+  contents: read
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-fp.txt openpyxl==3.1.5
+      - name: Conferir fontes e colunas
+        env:
+          CLOUDFLARE_FP_D1_TOKEN: ${{ secrets.CLOUDFLARE_FP_D1_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID || secrets.CLOUDFLARE_D1_DATABASE_ID }}
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json,io,re
+          from collections import Counter
+          from catalog_sync import *
+          import pdfplumber
+          root="https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/codigos-de-barras/2026/"
+          for name in ("lista-de-medicamentos-ean-outubro-2026","lista-de-fraldas-geriatricas-ean-outubro-2026","lista-de-absorvente-higienicos-ean-outubro-2026"):
+              _,_,blob,_=get(root+name+".pdf/@@download/file",{"www.gov.br"},6000000)
+              with pdfplumber.open(io.BytesIO(blob)) as pdf:
+                  print("FP",name,len(pdf.pages))
+                  for i,p in enumerate(pdf.pages):
+                      lines=(p.extract_text() or "").splitlines()
+                      codes=[l for l in lines if re.search(r"\d{8,14}\s*$",l)]
+                      tabs=p.extract_tables()
+                      print("P",i+1,"lines",len(codes),"tables",[(len(t),sorted(set(len(x) for x in t))) for t in tabs],"first",repr(codes[:2]),"last",repr(codes[-2:]))
+                      if i==0:print("ROWS",repr([t[:5] for t in tabs]))
+          try:
+              _,_,blob,_=get("https://rede-inova-drogarias-public.s3.us-east-1.amazonaws.com/pbm/pbm.xlsx",{"rede-inova-drogarias-public.s3.us-east-1.amazonaws.com"},10000000)
+              wb=load_workbook(io.BytesIO(blob),read_only=True,data_only=True)
+              for ws in wb.worksheets[:3]:
+                  print("REDE",ws.title,ws.max_row,ws.max_column,json.dumps(list(ws.iter_rows(max_row=6,values_only=True)),default=str,ensure_ascii=False))
+              wb.close()
+          except Exception as e: print("REDE_ERROR",str(e))
+          db=D1()
+          for query in ["SELECT source_key,COUNT(*) n,SUM(CASE WHEN ean IS NULL OR trim(ean)='' THEN 1 ELSE 0 END) blank FROM items WHERE source_key LIKE 'pbm%' OR source_key IN ('fp','fp_amostra','cmed') GROUP BY source_key","SELECT source_key,source_pk,name,presentation,manufacturer,ean,program,authorizer,discount,published,source_url,status FROM items WHERE source_key LIKE 'pbm%' ORDER BY source_key,source_pk","SELECT source_key,source_pk,name,presentation,ingredient,manufacturer,ean,indication,published,source_url FROM items WHERE source_key IN ('fp','fp_amostra') LIMIT 8","SELECT source_key,title,url,dataset_date,records FROM sources","SELECT DISTINCT platform,source_url FROM program_directory ORDER BY platform,source_url"]:
+              print("DB",json.dumps({"sql":query,"rows":db.rows(query)},ensure_ascii=False))
+          PY
