@@ -122,7 +122,7 @@ def complete_annex(tables,raw_text,number):
     vectors=Counter(tuple(g[u] for u in UFS) for g in groups.values())
     if vectors!=Counter(text_vectors(raw_text)):
         raise RuntimeError("Quantidade ou valores das linhas do PDF divergem entre grade e texto")
-    if len({identity(r) for r in rows})!=len(rows):raise RuntimeError("Chave item/unidade/UF duplicada no anexo")
+    if len({key(r) for r in rows})!=len(rows):raise RuntimeError("Chave item/unidade/indicacao/UF duplicada no anexo")
     if number==12613:
         if len(groups)!=41:raise RuntimeError("Anexo 12613 incompleto: esperado 41 apresentacoes")
         for strength,cents in [(10,17),(20,17),(40,28)]:
@@ -227,13 +227,53 @@ def coverage_digest(rows):
 def coverage_by_uf(rows):
     return {uf:{"count":len(part),"sha256":coverage_digest(part)} for uf in UFS for part in [[r for r in rows if r["uf"]==uf]]}
 
+def pk_columns(db):
+    cols=db.rows("PRAGMA table_info(fp_reference_values)")
+    return tuple(x["name"] for x in sorted((c for c in cols if c["pk"]),key=lambda x:x["pk"]))
+
+def migration_ops(db):
+    old=("item","unit","uf")
+    new=("item","unit","uf","indication")
+    pk=pk_columns(db)
+    if pk==new:return []
+    if pk!=old:raise RuntimeError("Estrutura da chave de referencia nao homologada")
+    # The Worker uses SELECT with the same eight columns; preserve its contract.
+    # Refuse unexpected dependencies, triggers, indexes or an existing backup.
+    dependencies=db.rows("SELECT name FROM sqlite_master WHERE name<>'fp_reference_values' AND sql IS NOT NULL AND lower(sql) LIKE '%fp_reference_values%'")
+    if dependencies:raise RuntimeError("Dependencias da tabela FP exigem revisao antes da migracao")
+    if db.rows("SELECT name FROM sqlite_master WHERE name='fp_reference_values_backup_v1'"):
+        raise RuntimeError("Backup da migracao ja existente com chave antiga")
+    if db.rows("PRAGMA foreign_key_list(fp_reference_values)"):
+        raise RuntimeError("Chave estrangeira exige revisao")
+    if db.rows("SELECT item FROM fp_reference_values WHERE indication IS NULL LIMIT 1"):
+        raise RuntimeError("Indicacao nula exige revisao")
+    indexes=db.rows("PRAGMA index_list(fp_reference_values)")
+    if any(x.get("origin")!="pk" for x in indexes):raise RuntimeError("Indices adicionais exigem revisao")
+    cols="item,indication,unit,uf,cents,source_url,dataset_date,loaded_at"
+    return [
+      {"sql":"ALTER TABLE fp_reference_values RENAME TO fp_reference_values_backup_v1","params":[]},
+      {"sql":"CREATE TABLE fp_reference_values(item TEXT NOT NULL,indication TEXT NOT NULL DEFAULT '',unit TEXT NOT NULL,uf TEXT NOT NULL,cents INTEGER NOT NULL,source_url TEXT NOT NULL,dataset_date TEXT DEFAULT '',loaded_at TEXT DEFAULT '',PRIMARY KEY(item,unit,uf,indication))","params":[]},
+      {"sql":"INSERT INTO fp_reference_values("+cols+") SELECT "+cols+" FROM fp_reference_values_backup_v1","params":[]},
+      {"sql":"INSERT OR REPLACE INTO fp_sync_guard(id,ok) SELECT 1,CASE WHEN (SELECT COUNT(*) FROM fp_reference_values)=(SELECT COUNT(*) FROM fp_reference_values_backup_v1) THEN 1 ELSE 0 END","params":[]}
+    ]
+
+def repair_allowed(db,prev):
+    # One recovery of the explicitly audited pre-write failure with the legacy
+    # key. No bypass of the normal 30-minute limiter after migration.
+    if prev.get("result")!="falha" or prev.get("revision")!="pendente" or pk_columns(db)!=("item","unit","uf"):return False
+    try:
+        latest=json.loads(Path("docs/data/status-atualizacao.json").read_text(encoding="utf-8"))["latest"]
+        failed=latest["fp"]
+        return (latest.get("run_id")=="48793261421" and failed.get("state")=="falha" and failed.get("message")=="Chave item/unidade/UF duplicada no anexo" and datetime.fromisoformat(failed["checked_at"])>=datetime.fromisoformat(prev["checked_at"]) and (datetime.fromisoformat(failed["checked_at"])-datetime.fromisoformat(prev["checked_at"])).total_seconds()<120 and db.rows("SELECT COUNT(*) n FROM fp_reference_values")[0]["n"]==351)
+    except (KeyError,ValueError,OSError,TypeError):return False
+
 def execute():
     db=D1()
     db.query("CREATE TABLE IF NOT EXISTS fp_sync_checks(id INTEGER PRIMARY KEY AUTOINCREMENT,checked_at TEXT NOT NULL,revision TEXT NOT NULL,result TEXT NOT NULL,details TEXT DEFAULT '')")
-    prev=db.rows("SELECT checked_at FROM fp_sync_checks ORDER BY id DESC LIMIT 1")
+    prev=db.rows("SELECT checked_at,result,revision FROM fp_sync_checks ORDER BY id DESC LIMIT 1")
     if prev:
         last=datetime.fromisoformat(prev[0]["checked_at"].replace("Z","+00:00"))
-        if (datetime.now(timezone.utc)-last).total_seconds()<1800:
+        if (datetime.now(timezone.utc)-last).total_seconds()<1800 and not repair_allowed(db,prev[0]):
             report("limitado",message="Intervalo minimo de 30 minutos; sem chamadas a fonte oficial");return
     start=utc()
     db.query("INSERT INTO fp_sync_checks(checked_at,revision,result,details) VALUES (?,?,?,?)",[start,"pendente","em_execucao","Coleta integral iniciada"])
@@ -252,33 +292,35 @@ def execute():
         changes=[r for r in matched if r["old"]!=r["new"]]
         writes=[r for r in matched if r["old"]!=r["new"] or r["old_date"]!=effective or r["old_url"]!=url or r["indication"]!=r["new_indication"]]
         db.query("CREATE TABLE IF NOT EXISTS fp_sync_history_v2(revision TEXT NOT NULL,item TEXT NOT NULL,unit TEXT NOT NULL,indication TEXT NOT NULL,uf TEXT NOT NULL,old_cents INTEGER NOT NULL,new_cents INTEGER NOT NULL,source_url TEXT NOT NULL,changed_at TEXT NOT NULL,PRIMARY KEY(revision,item,unit,indication,uf))")
-        db.query("CREATE TABLE IF NOT EXISTS fp_sync_insert_history(revision TEXT NOT NULL,item TEXT NOT NULL,unit TEXT NOT NULL,indication TEXT NOT NULL,uf TEXT NOT NULL,cents INTEGER NOT NULL,source_url TEXT NOT NULL,inserted_at TEXT NOT NULL,PRIMARY KEY(revision,item,unit,uf))")
+        db.query("CREATE TABLE IF NOT EXISTS fp_sync_insert_history_v2(revision TEXT NOT NULL,item TEXT NOT NULL,unit TEXT NOT NULL,indication TEXT NOT NULL,uf TEXT NOT NULL,cents INTEGER NOT NULL,source_url TEXT NOT NULL,inserted_at TEXT NOT NULL,PRIMARY KEY(revision,item,unit,uf,indication))")
         db.query("CREATE TABLE IF NOT EXISTS fp_sync_guard(id INTEGER PRIMARY KEY CHECK(id=1),ok INTEGER NOT NULL CHECK(ok=1))")
         def js(x):return json.dumps(x,ensure_ascii=False,separators=(",",":"))
-        if writes or missing:
+        migration=migration_ops(db)
+        if writes or missing or migration:
             join="d.item=json_extract(j.value,'$.item') AND d.unit=json_extract(j.value,'$.unit') AND d.indication IS json_extract(j.value,'$.indication') AND d.uf=json_extract(j.value,'$.uf') AND d.cents=json_extract(j.value,'$.old') AND coalesce(d.dataset_date,'')=json_extract(j.value,'$.old_date') AND coalesce(d.source_url,'')=json_extract(j.value,'$.old_url')"
-            missing_join="d.item=json_extract(j.value,'$.item') AND d.unit=json_extract(j.value,'$.unit') AND d.uf=json_extract(j.value,'$.uf')"
+            missing_join="d.item=json_extract(j.value,'$.item') AND d.unit=json_extract(j.value,'$.unit') AND d.uf=json_extract(j.value,'$.uf') AND d.indication IS json_extract(j.value,'$.indication')"
             payload=js(writes); additions=js(missing)
             ops=[
               {"sql":"INSERT OR REPLACE INTO fp_sync_guard(id,ok) SELECT 1,CASE WHEN (SELECT COUNT(*) FROM fp_reference_values)=CAST(? AS INTEGER) AND (SELECT COUNT(*) FROM fp_reference_values d JOIN json_each(?) j ON "+join+")=CAST(? AS INTEGER) AND NOT EXISTS(SELECT 1 FROM fp_reference_values d JOIN json_each(?) j ON "+missing_join+") THEN 1 ELSE 0 END","params":[str(len(current)),js(matched),str(len(matched)),additions]},
+              *migration,
               {"sql":"INSERT OR IGNORE INTO fp_sync_history_v2(revision,item,unit,indication,uf,old_cents,new_cents,source_url,changed_at) SELECT ?,d.item,d.unit,d.indication,d.uf,d.cents,json_extract(j.value,'$.new'),?,? FROM fp_reference_values d JOIN json_each(?) j ON "+join+" WHERE d.cents<>json_extract(j.value,'$.new')","params":[rev,url,start,payload]},
               {"sql":"UPDATE fp_reference_values AS d SET cents=json_extract(j.value,'$.new'),indication=json_extract(j.value,'$.new_indication'),dataset_date=?,source_url=?,loaded_at=? FROM json_each(?) j WHERE "+join,"params":[effective,url,start,payload]},
               {"sql":"INSERT INTO fp_reference_values(item,unit,indication,uf,cents,source_url,dataset_date,loaded_at) SELECT json_extract(value,'$.item'),json_extract(value,'$.unit'),json_extract(value,'$.indication'),json_extract(value,'$.uf'),json_extract(value,'$.cents'),?,?,? FROM json_each(?)","params":[url,effective,start,additions]},
-              {"sql":"INSERT OR IGNORE INTO fp_sync_insert_history(revision,item,unit,indication,uf,cents,source_url,inserted_at) SELECT ?,json_extract(value,'$.item'),json_extract(value,'$.unit'),json_extract(value,'$.indication'),json_extract(value,'$.uf'),json_extract(value,'$.cents'),?,? FROM json_each(?)","params":[rev,url,start,additions]}
+              {"sql":"INSERT OR IGNORE INTO fp_sync_insert_history_v2(revision,item,unit,indication,uf,cents,source_url,inserted_at) SELECT ?,json_extract(value,'$.item'),json_extract(value,'$.unit'),json_extract(value,'$.indication'),json_extract(value,'$.uf'),json_extract(value,'$.cents'),?,? FROM json_each(?)","params":[rev,url,start,additions]}
             ]
             db.query(batch=ops)
         actual=db.rows(select)
-        official={identity(r):r for r in source}
-        if len(actual)!=len(source) or len({identity(r) for r in actual})!=len(source):
+        official={key(r):r for r in source}
+        if len(actual)!=len(source) or len({key(r) for r in actual})!=len(source):
             raise RuntimeError("Contagem integral posterior no D1 divergente")
         for r in actual:
-            expected=official.get(identity(r))
+            expected=official.get(key(r))
             if not expected or int(r["cents"])!=expected["cents"] or norm(r["indication"])!=norm(expected["indication"]) or r["dataset_date"]!=effective or r["source_url"]!=url:
                 raise RuntimeError("Valor, indicacao ou origem divergente apos gravacao")
-        state="importado" if writes or missing else "sem_mudanca"
+        state="importado" if writes or missing or migration else "sem_mudanca"
         by_uf=coverage_by_uf(actual)
         db.query("UPDATE fp_sync_checks SET revision=?,result=?,details=? WHERE checked_at=? AND result='em_execucao'",[rev,state,f"{len(missing)} inseridos; {len(changes)} valores alterados; {len(actual)} verificados",start])
-        report(state,revision=rev,document=title,source_url=url,effective=effective,source_records=len(source),source_items=len(source)//27,verified=len(actual),inserted=len(missing),updated=len(writes),changed=len(changes),unmatched=0,newer=0,coverage_complete=True,coverage_by_uf=by_uf,previous_records=len(current),changes=changes[:150],dapagliflozina_sp=next((r["cents"] for r in actual if norm(r["item"])=="dapagliflozina10mg" and r["uf"]=="SP"),None),sinvastatina_sp=[{"item":r["item"],"cents":r["cents"]} for r in actual if norm(r["item"]).startswith("sinvastatina") and r["uf"]=="SP"])
+        report(state,revision=rev,document=title,source_url=url,effective=effective,source_records=len(source),source_items=len(source)//27,verified=len(actual),inserted=len(missing),updated=len(writes),changed=len(changes),unmatched=0,newer=0,coverage_complete=True,coverage_by_uf=by_uf,schema_migrated=bool(migration),previous_records=len(current),changes=changes[:150],dapagliflozina_sp=next((r["cents"] for r in actual if norm(r["item"])=="dapagliflozina10mg" and r["uf"]=="SP"),None),sinvastatina_sp=[{"item":r["item"],"cents":r["cents"]} for r in actual if norm(r["item"]).startswith("sinvastatina") and r["uf"]=="SP"])
     except Exception:
         try:db.query("UPDATE fp_sync_checks SET result='falha',details='Coleta ou validacao nao concluida; conferir logs' WHERE checked_at=? AND result='em_execucao'",[start])
         except Exception:pass
