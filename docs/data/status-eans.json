@@ -1,244 +1,39 @@
 {
   "schema": 1,
   "latest": {
-    "run_id": "51412880655",
+    "run_id": "51646121830",
     "attempt": "1",
-    "checked_at": "2026-12-23T18:58:13.044609+00:00",
+    "checked_at": "2026-12-24T18:43:15.482708+00:00",
     "state": "pendencias",
     "modules": {
       "cmed": {
-        "state": "verificado",
-        "checked_at": "2026-12-23T18:58:41.815178+00:00",
-        "source_date": "2026-12-09",
-        "source_url": "https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos/arquivos/lista_pmc_20261209_150724390.xlsx/@@download/file",
-        "unique_eans": 28090
+        "state": "falha",
+        "checked_at": "2026-12-24T18:43:21.849141+00:00",
+        "note": "ConnectionError"
       },
       "fp_ean": {
-        "state": "sem_mudanca",
-        "checked_at": "2026-12-23T18:59:05.097449+00:00",
-        "previous": 2062,
-        "total": 2062,
-        "changed": 0,
-        "api_verified": true,
-        "categories": {
-          "absorventes": {
-            "source_records": 230,
-            "unique": 230,
-            "cmed_matches": 0,
-            "invalid_gtin": 0,
-            "source_date": "2026-10-16",
-            "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/codigos-de-barras/2026/lista-de-absorvente-higienicos-ean-outubro-2026.pdf/@@download/file"
-          },
-          "fraldas": {
-            "source_records": 1175,
-            "unique": 1175,
-            "cmed_matches": 0,
-            "invalid_gtin": 15,
-            "source_date": "2026-10-16",
-            "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/codigos-de-barras/2026/lista-de-fraldas-geriatricas-ean-outubro-2026.pdf/@@download/file"
-          },
-          "medicamentos": {
-            "source_records": 657,
-            "unique": 657,
-            "cmed_matches": 643,
-            "invalid_gtin": 1,
-            "source_date": "2026-10-16",
-            "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/codigos-de-barras/2026/lista-de-medicamentos-ean-outubro-2026.pdf/@@download/file"
-          }
-        },
-        "source_records": 2062,
-        "coverage_complete": true,
-        "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/codigos-de-barras",
-        "cmed_date": "2026-12-09",
-        "source_date": "2026-10-16",
-        "invalid_gtin": 16,
-        "cmed_matches": 643
+        "state": "falha",
+        "checked_at": "2026-12-24T18:43:21.849168+00:00",
+        "note": "CMED nao verificada; preservando catalogo FP e identificacoes anteriores"
       },
       "rede": {
-        "state": "sem_mudanca",
-        "checked_at": "2026-12-23T18:59:11.213638+00:00",
-        "source_records": 1156,
-        "unique": 1156,
-        "invalid_gtin": 0,
-        "discount_rejected": 1,
-        "discount_conflicts": 0,
-        "source_date": "2026-11-04",
-        "source_url": "https://www.redeinovadrogarias.com.br/pbm",
-        "previous": 1156,
-        "total": 1156,
-        "changed": 0,
-        "api_verified": true,
-        "note": "Fonte documental da rede; nao confirma autorizacao universal nem condicoes atuais do PBM."
+        "state": "falha",
+        "checked_at": "2026-12-24T18:43:21.849174+00:00",
+        "note": "CMED nao verificada; preservando catalogo comercial anterior"
       },
       "vale": {
         "state": "falha",
-        "checked_at": "2026-12-23T18:59:11.656374+00:00",
-        "note": "SSLError"
+        "checked_at": "2026-12-24T18:43:21.849177+00:00",
+        "note": "CMED nao verificada; preservando identificacoes anteriores"
       },
       "historico": {
-        "state": "parcial",
-        "checked_at": "2026-12-23T18:59:12.933919+00:00",
-        "total": 39,
-        "new_links": 0,
-        "already_had_ean": 9,
-        "pending": 30,
-        "examples": [],
-        "unresolved": [
-          {
-            "name": "ALENIA 12 MCG + 400 MCG C/ 60 CÁPS. C/ INALADOR",
-            "manufacturer": "ACHÉ LABORATÓRIOS FARMACÊUTICOS S.A.",
-            "program": "Cuidados Pela Vida"
-          },
-          {
-            "name": "ALENIA 12 MCG + 400 MCG C/ 60 CÁPS. REFIL",
-            "manufacturer": "ACHÉ LABORATÓRIOS FARMACÊUTICOS S.A.",
-            "program": "Cuidados Pela Vida"
-          },
-          {
-            "name": "ALENIA 6 MCG + 200 MCG C/ 60 CÁPS. REFIL",
-            "manufacturer": "ACHÉ LABORATÓRIOS FARMACÊUTICOS S.A.",
-            "program": "Cuidados Pela Vida"
-          },
-          {
-            "name": "BREZTRI 160+7,2+5MCG SUS AER INAL OR 120 ACION+DISP",
-            "manufacturer": "ASTRAZENECA DO BRASIL LTDA",
-            "program": "FazBem"
-          },
-          {
-            "name": "SYMBICORT 6/100 MCG C/ 120 DOSES",
-            "manufacturer": "ASTRAZENECA DO BRASIL LTDA",
-            "program": "FazBem"
-          },
-          {
-            "name": "SYMBICORT 6/200 MCG C/ 120 DOSES",
-            "manufacturer": "ASTRAZENECA DO BRASIL LTDA",
-            "program": "FazBem"
-          },
-          {
-            "name": "SYMBICORT TURBUHALER 12/400 MCG C/ 60 DOSES",
-            "manufacturer": "ASTRAZENECA DO BRASIL LTDA",
-            "program": "FazBem"
-          },
-          {
-            "name": "SYMBICORT TURBUHALER 6/100 MCG C/ 60 DOSES",
-            "manufacturer": "ASTRAZENECA DO BRASIL LTDA",
-            "program": "FazBem"
-          },
-          {
-            "name": "SYMBICORT TURBUHALER 6/200 MCG C/ 60 DOSES",
-            "manufacturer": "ASTRAZENECA DO BRASIL LTDA",
-            "program": "FazBem"
-          },
-          {
-            "name": "DECIPRAX 10MG CX 30 COMP REV",
-            "manufacturer": "MANTECORP INDÚSTRIA QUÍMICA E FARMACÊUTICA S.A.",
-            "program": "Mantecorp Saúde"
-          },
-          {
-            "name": "DECIPRAX 10MG CX 60 COMP REV",
-            "manufacturer": "MANTECORP INDÚSTRIA QUÍMICA E FARMACÊUTICA S.A.",
-            "program": "Mantecorp Saúde"
-          },
-          {
-            "name": "DECIPRAX 20MG CX 30 COMP REV",
-            "manufacturer": "MANTECORP INDÚSTRIA QUÍMICA E FARMACÊUTICA S.A.",
-            "program": "Mantecorp Saúde"
-          },
-          {
-            "name": "PATZ SL 10MG 3BLX10 COM SUBL-S",
-            "manufacturer": "EMS S/A",
-            "program": "EMS Saúde"
-          },
-          {
-            "name": "PATZ SL 5 MG C/ 30 COMP.",
-            "manufacturer": "EMS S/A",
-            "program": "Durma Bem"
-          },
-          {
-            "name": "PATZ SL 5 MG COM SUBL CT FR VD AMB X 20",
-            "manufacturer": "EMS S/A",
-            "program": "Durma Bem"
-          },
-          {
-            "name": "ZOLFEST D 10MG X 20CPR EFERV",
-            "manufacturer": "ACHÉ LABORATÓRIOS FARMACÊUTICOS S.A.",
-            "program": "Cuidados Pela Vida"
-          },
-          {
-            "name": "ZOLPAZ 10MG CX 30 COMP REV",
-            "manufacturer": "UNIÃO QUÍMICA FARMACÊUTICA NACIONAL S/A",
-            "program": "União com Você"
-          },
-          {
-            "name": "MOUNJARO 10 MG/ML SC CT 4 CAN APLIC SOL INJ",
-            "manufacturer": "ELI LILLY DO BRASIL LTDA",
-            "program": "Lilly Melhor Para Você"
-          },
-          {
-            "name": "MOUNJARO 12,5 MG/ML SC CT 4 CAN APLIC SOL INJ",
-            "manufacturer": "ELI LILLY DO BRASIL LTDA",
-            "program": "Lilly Melhor Para Você"
-          },
-          {
-            "name": "MOUNJARO 15 MG/ML SC CT 4 CAN APLIC SOL INJ",
-            "manufacturer": "ELI LILLY DO BRASIL LTDA",
-            "program": "Lilly Melhor Para Você"
-          },
-          {
-            "name": "MOUNJARO 2,5 MG/ML SC CT 4 CAN APLIC SOL INJ",
-            "manufacturer": "ELI LILLY DO BRASIL LTDA",
-            "program": "Lilly Melhor Para Você"
-          },
-          {
-            "name": "MOUNJARO 5 MG/ML SC CT 4 CAN APLIC SOL INJ",
-            "manufacturer": "ELI LILLY DO BRASIL LTDA",
-            "program": "Lilly Melhor Para Você"
-          },
-          {
-            "name": "MOUNJARO 7,5 MG/ML SC CT 4 CAN APLIC SOL INJ",
-            "manufacturer": "ELI LILLY DO BRASIL LTDA",
-            "program": "Lilly Melhor Para Você"
-          },
-          {
-            "name": "XULTOPHY 100UI/ML + 3,6MG/ML SOL INJ X CAR X 3ML + SIST APLIC PLAS",
-            "manufacturer": "NOVO NORDISK FARMACÊUTICA DO BRASIL LTDA",
-            "program": "NovoDia"
-          },
-          {
-            "name": "LYRICA 150 MG C/ 28 CÁPS.",
-            "manufacturer": "VIATRIS - UPJOHN",
-            "program": "Se Cuida"
-          },
-          {
-            "name": "LYRICA 75 MG C/ 28 CÁPS.",
-            "manufacturer": "VIATRIS - UPJOHN",
-            "program": "Se Cuida"
-          },
-          {
-            "name": "LYBERDIA 30MG FR 30 CAP",
-            "manufacturer": "EMS S/A",
-            "program": "EMS Saúde"
-          },
-          {
-            "name": "LYBERDIA 40MG/ML SOL GOT 50ML",
-            "manufacturer": "EMS S/A",
-            "program": "EMS Saúde"
-          },
-          {
-            "name": "LYBERDIA 50MG FR 30 CAP",
-            "manufacturer": "EMS S/A",
-            "program": "EMS Saúde"
-          },
-          {
-            "name": "LYBERDIA 70MG FR 30 CAP",
-            "manufacturer": "EMS S/A",
-            "program": "EMS Saúde"
-          }
-        ]
+        "state": "falha",
+        "checked_at": "2026-12-24T18:43:21.849179+00:00",
+        "note": "CMED nao verificada; nenhum EAN historico alterado."
       },
       "medicamentos": {
         "state": "parcial",
-        "checked_at": "2026-12-23T18:59:13.631354+00:00",
+        "checked_at": "2026-12-24T18:43:22.646416+00:00",
         "total": 1246,
         "with_ean": 1186,
         "missing_ean": 60,
@@ -246,247 +41,42 @@
         "note": "Cobertura documental, nao autoriza dispensacao; fontes privadas exigem acesso autorizado."
       }
     },
-    "finished_at": "2026-12-23T18:59:14.219247+00:00"
+    "finished_at": "2026-12-24T18:43:22.973687+00:00"
   },
   "last_collection": {
-    "run_id": "51412880655",
+    "run_id": "51646121830",
     "attempt": "1",
-    "checked_at": "2026-12-23T18:58:13.044609+00:00",
+    "checked_at": "2026-12-24T18:43:15.482708+00:00",
     "state": "pendencias",
     "modules": {
       "cmed": {
-        "state": "verificado",
-        "checked_at": "2026-12-23T18:58:41.815178+00:00",
-        "source_date": "2026-12-09",
-        "source_url": "https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos/arquivos/lista_pmc_20261209_150724390.xlsx/@@download/file",
-        "unique_eans": 28090
+        "state": "falha",
+        "checked_at": "2026-12-24T18:43:21.849141+00:00",
+        "note": "ConnectionError"
       },
       "fp_ean": {
-        "state": "sem_mudanca",
-        "checked_at": "2026-12-23T18:59:05.097449+00:00",
-        "previous": 2062,
-        "total": 2062,
-        "changed": 0,
-        "api_verified": true,
-        "categories": {
-          "absorventes": {
-            "source_records": 230,
-            "unique": 230,
-            "cmed_matches": 0,
-            "invalid_gtin": 0,
-            "source_date": "2026-10-16",
-            "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/codigos-de-barras/2026/lista-de-absorvente-higienicos-ean-outubro-2026.pdf/@@download/file"
-          },
-          "fraldas": {
-            "source_records": 1175,
-            "unique": 1175,
-            "cmed_matches": 0,
-            "invalid_gtin": 15,
-            "source_date": "2026-10-16",
-            "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/codigos-de-barras/2026/lista-de-fraldas-geriatricas-ean-outubro-2026.pdf/@@download/file"
-          },
-          "medicamentos": {
-            "source_records": 657,
-            "unique": 657,
-            "cmed_matches": 643,
-            "invalid_gtin": 1,
-            "source_date": "2026-10-16",
-            "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/codigos-de-barras/2026/lista-de-medicamentos-ean-outubro-2026.pdf/@@download/file"
-          }
-        },
-        "source_records": 2062,
-        "coverage_complete": true,
-        "source_url": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/codigos-de-barras",
-        "cmed_date": "2026-12-09",
-        "source_date": "2026-10-16",
-        "invalid_gtin": 16,
-        "cmed_matches": 643
+        "state": "falha",
+        "checked_at": "2026-12-24T18:43:21.849168+00:00",
+        "note": "CMED nao verificada; preservando catalogo FP e identificacoes anteriores"
       },
       "rede": {
-        "state": "sem_mudanca",
-        "checked_at": "2026-12-23T18:59:11.213638+00:00",
-        "source_records": 1156,
-        "unique": 1156,
-        "invalid_gtin": 0,
-        "discount_rejected": 1,
-        "discount_conflicts": 0,
-        "source_date": "2026-11-04",
-        "source_url": "https://www.redeinovadrogarias.com.br/pbm",
-        "previous": 1156,
-        "total": 1156,
-        "changed": 0,
-        "api_verified": true,
-        "note": "Fonte documental da rede; nao confirma autorizacao universal nem condicoes atuais do PBM."
+        "state": "falha",
+        "checked_at": "2026-12-24T18:43:21.849174+00:00",
+        "note": "CMED nao verificada; preservando catalogo comercial anterior"
       },
       "vale": {
         "state": "falha",
-        "checked_at": "2026-12-23T18:59:11.656374+00:00",
-        "note": "SSLError"
+        "checked_at": "2026-12-24T18:43:21.849177+00:00",
+        "note": "CMED nao verificada; preservando identificacoes anteriores"
       },
       "historico": {
-        "state": "parcial",
-        "checked_at": "2026-12-23T18:59:12.933919+00:00",
-        "total": 39,
-        "new_links": 0,
-        "already_had_ean": 9,
-        "pending": 30,
-        "examples": [],
-        "unresolved": [
-          {
-            "name": "ALENIA 12 MCG + 400 MCG C/ 60 CÁPS. C/ INALADOR",
-            "manufacturer": "ACHÉ LABORATÓRIOS FARMACÊUTICOS S.A.",
-            "program": "Cuidados Pela Vida"
-          },
-          {
-            "name": "ALENIA 12 MCG + 400 MCG C/ 60 CÁPS. REFIL",
-            "manufacturer": "ACHÉ LABORATÓRIOS FARMACÊUTICOS S.A.",
-            "program": "Cuidados Pela Vida"
-          },
-          {
-            "name": "ALENIA 6 MCG + 200 MCG C/ 60 CÁPS. REFIL",
-            "manufacturer": "ACHÉ LABORATÓRIOS FARMACÊUTICOS S.A.",
-            "program": "Cuidados Pela Vida"
-          },
-          {
-            "name": "BREZTRI 160+7,2+5MCG SUS AER INAL OR 120 ACION+DISP",
-            "manufacturer": "ASTRAZENECA DO BRASIL LTDA",
-            "program": "FazBem"
-          },
-          {
-            "name": "SYMBICORT 6/100 MCG C/ 120 DOSES",
-            "manufacturer": "ASTRAZENECA DO BRASIL LTDA",
-            "program": "FazBem"
-          },
-          {
-            "name": "SYMBICORT 6/200 MCG C/ 120 DOSES",
-            "manufacturer": "ASTRAZENECA DO BRASIL LTDA",
-            "program": "FazBem"
-          },
-          {
-            "name": "SYMBICORT TURBUHALER 12/400 MCG C/ 60 DOSES",
-            "manufacturer": "ASTRAZENECA DO BRASIL LTDA",
-            "program": "FazBem"
-          },
-          {
-            "name": "SYMBICORT TURBUHALER 6/100 MCG C/ 60 DOSES",
-            "manufacturer": "ASTRAZENECA DO BRASIL LTDA",
-            "program": "FazBem"
-          },
-          {
-            "name": "SYMBICORT TURBUHALER 6/200 MCG C/ 60 DOSES",
-            "manufacturer": "ASTRAZENECA DO BRASIL LTDA",
-            "program": "FazBem"
-          },
-          {
-            "name": "DECIPRAX 10MG CX 30 COMP REV",
-            "manufacturer": "MANTECORP INDÚSTRIA QUÍMICA E FARMACÊUTICA S.A.",
-            "program": "Mantecorp Saúde"
-          },
-          {
-            "name": "DECIPRAX 10MG CX 60 COMP REV",
-            "manufacturer": "MANTECORP INDÚSTRIA QUÍMICA E FARMACÊUTICA S.A.",
-            "program": "Mantecorp Saúde"
-          },
-          {
-            "name": "DECIPRAX 20MG CX 30 COMP REV",
-            "manufacturer": "MANTECORP INDÚSTRIA QUÍMICA E FARMACÊUTICA S.A.",
-            "program": "Mantecorp Saúde"
-          },
-          {
-            "name": "PATZ SL 10MG 3BLX10 COM SUBL-S",
-            "manufacturer": "EMS S/A",
-            "program": "EMS Saúde"
-          },
-          {
-            "name": "PATZ SL 5 MG C/ 30 COMP.",
-            "manufacturer": "EMS S/A",
-            "program": "Durma Bem"
-          },
-          {
-            "name": "PATZ SL 5 MG COM SUBL CT FR VD AMB X 20",
-            "manufacturer": "EMS S/A",
-            "program": "Durma Bem"
-          },
-          {
-            "name": "ZOLFEST D 10MG X 20CPR EFERV",
-            "manufacturer": "ACHÉ LABORATÓRIOS FARMACÊUTICOS S.A.",
-            "program": "Cuidados Pela Vida"
-          },
-          {
-            "name": "ZOLPAZ 10MG CX 30 COMP REV",
-            "manufacturer": "UNIÃO QUÍMICA FARMACÊUTICA NACIONAL S/A",
-            "program": "União com Você"
-          },
-          {
-            "name": "MOUNJARO 10 MG/ML SC CT 4 CAN APLIC SOL INJ",
-            "manufacturer": "ELI LILLY DO BRASIL LTDA",
-            "program": "Lilly Melhor Para Você"
-          },
-          {
-            "name": "MOUNJARO 12,5 MG/ML SC CT 4 CAN APLIC SOL INJ",
-            "manufacturer": "ELI LILLY DO BRASIL LTDA",
-            "program": "Lilly Melhor Para Você"
-          },
-          {
-            "name": "MOUNJARO 15 MG/ML SC CT 4 CAN APLIC SOL INJ",
-            "manufacturer": "ELI LILLY DO BRASIL LTDA",
-            "program": "Lilly Melhor Para Você"
-          },
-          {
-            "name": "MOUNJARO 2,5 MG/ML SC CT 4 CAN APLIC SOL INJ",
-            "manufacturer": "ELI LILLY DO BRASIL LTDA",
-            "program": "Lilly Melhor Para Você"
-          },
-          {
-            "name": "MOUNJARO 5 MG/ML SC CT 4 CAN APLIC SOL INJ",
-            "manufacturer": "ELI LILLY DO BRASIL LTDA",
-            "program": "Lilly Melhor Para Você"
-          },
-          {
-            "name": "MOUNJARO 7,5 MG/ML SC CT 4 CAN APLIC SOL INJ",
-            "manufacturer": "ELI LILLY DO BRASIL LTDA",
-            "program": "Lilly Melhor Para Você"
-          },
-          {
-            "name": "XULTOPHY 100UI/ML + 3,6MG/ML SOL INJ X CAR X 3ML + SIST APLIC PLAS",
-            "manufacturer": "NOVO NORDISK FARMACÊUTICA DO BRASIL LTDA",
-            "program": "NovoDia"
-          },
-          {
-            "name": "LYRICA 150 MG C/ 28 CÁPS.",
-            "manufacturer": "VIATRIS - UPJOHN",
-            "program": "Se Cuida"
-          },
-          {
-            "name": "LYRICA 75 MG C/ 28 CÁPS.",
-            "manufacturer": "VIATRIS - UPJOHN",
-            "program": "Se Cuida"
-          },
-          {
-            "name": "LYBERDIA 30MG FR 30 CAP",
-            "manufacturer": "EMS S/A",
-            "program": "EMS Saúde"
-          },
-          {
-            "name": "LYBERDIA 40MG/ML SOL GOT 50ML",
-            "manufacturer": "EMS S/A",
-            "program": "EMS Saúde"
-          },
-          {
-            "name": "LYBERDIA 50MG FR 30 CAP",
-            "manufacturer": "EMS S/A",
-            "program": "EMS Saúde"
-          },
-          {
-            "name": "LYBERDIA 70MG FR 30 CAP",
-            "manufacturer": "EMS S/A",
-            "program": "EMS Saúde"
-          }
-        ]
+        "state": "falha",
+        "checked_at": "2026-12-24T18:43:21.849179+00:00",
+        "note": "CMED nao verificada; nenhum EAN historico alterado."
       },
       "medicamentos": {
         "state": "parcial",
-        "checked_at": "2026-12-23T18:59:13.631354+00:00",
+        "checked_at": "2026-12-24T18:43:22.646416+00:00",
         "total": 1246,
         "with_ean": 1186,
         "missing_ean": 60,
@@ -494,9 +84,52 @@
         "note": "Cobertura documental, nao autoriza dispensacao; fontes privadas exigem acesso autorizado."
       }
     },
-    "finished_at": "2026-12-23T18:59:14.219247+00:00"
+    "finished_at": "2026-12-24T18:43:22.973687+00:00"
   },
   "history": [
+    {
+      "run_id": "51646121830",
+      "attempt": "1",
+      "checked_at": "2026-12-24T18:43:15.482708+00:00",
+      "state": "pendencias",
+      "modules": {
+        "cmed": {
+          "state": "falha",
+          "checked_at": "2026-12-24T18:43:21.849141+00:00",
+          "note": "ConnectionError"
+        },
+        "fp_ean": {
+          "state": "falha",
+          "checked_at": "2026-12-24T18:43:21.849168+00:00",
+          "note": "CMED nao verificada; preservando catalogo FP e identificacoes anteriores"
+        },
+        "rede": {
+          "state": "falha",
+          "checked_at": "2026-12-24T18:43:21.849174+00:00",
+          "note": "CMED nao verificada; preservando catalogo comercial anterior"
+        },
+        "vale": {
+          "state": "falha",
+          "checked_at": "2026-12-24T18:43:21.849177+00:00",
+          "note": "CMED nao verificada; preservando identificacoes anteriores"
+        },
+        "historico": {
+          "state": "falha",
+          "checked_at": "2026-12-24T18:43:21.849179+00:00",
+          "note": "CMED nao verificada; nenhum EAN historico alterado."
+        },
+        "medicamentos": {
+          "state": "parcial",
+          "checked_at": "2026-12-24T18:43:22.646416+00:00",
+          "total": 1246,
+          "with_ean": 1186,
+          "missing_ean": 60,
+          "api_total": 1246,
+          "note": "Cobertura documental, nao autoriza dispensacao; fontes privadas exigem acesso autorizado."
+        }
+      },
+      "finished_at": "2026-12-24T18:43:22.973687+00:00"
+    },
     {
       "run_id": "51412880655",
       "attempt": "1",
