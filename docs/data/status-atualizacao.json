@@ -1,13 +1,13 @@
 {
   "schema": 2,
   "latest": {
-    "run_id": "51815216034",
-    "checked_at": "2026-12-25T16:33:59.053451+00:00",
+    "run_id": "51875427315",
+    "checked_at": "2026-12-26T01:09:24.168494+00:00",
     "state": "pendencias",
     "tests": "success",
     "fp": {
       "state": "falha",
-      "checked_at": "2026-12-25T16:33:56.454678+00:00",
+      "checked_at": "2026-12-26T01:09:21.642610+00:00",
       "message": "Escopo do anexo FP nao confirmado"
     },
     "checks": {
@@ -37,7 +37,7 @@
       "catalogo_geral": {
         "state": "disponivel",
         "http": 200,
-        "total": 28462
+        "total": 28474
       },
       "fp_ean": {
         "state": "disponivel",
@@ -96,6 +96,101 @@
     }
   },
   "history": [
+    {
+      "run_id": "51875427315",
+      "checked_at": "2026-12-26T01:09:24.168494+00:00",
+      "state": "pendencias",
+      "tests": "success",
+      "fp": {
+        "state": "falha",
+        "checked_at": "2026-12-26T01:09:21.642610+00:00",
+        "message": "Escopo do anexo FP nao confirmado"
+      },
+      "checks": {
+        "pbm_import": {
+          "state": "sem_dados_aprovados",
+          "message": "Nenhum cadastro revisado para importar; nao comprova atualizacao comercial"
+        },
+        "health": {
+          "state": "disponivel",
+          "http": 200
+        },
+        "programas": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 77
+        },
+        "medicamentos_pbm": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 1246
+        },
+        "cadastros": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 14
+        },
+        "catalogo_geral": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 28474
+        },
+        "fp_ean": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 2062
+        },
+        "monitor": {
+          "state": "disponivel",
+          "http": 200,
+          "total": 19
+        },
+        "fp_api": {
+          "state": "nao_confirmado",
+          "coverage_verified": false,
+          "verified_ufs": 0,
+          "verified_records": 0,
+          "expected_records": null,
+          "missing_ufs": [
+            "AC",
+            "AL",
+            "AM",
+            "AP",
+            "BA",
+            "CE",
+            "DF",
+            "ES",
+            "GO",
+            "MA",
+            "MG",
+            "MS",
+            "MT",
+            "PA",
+            "PB",
+            "PE",
+            "PI",
+            "PR",
+            "RJ",
+            "RN",
+            "RO",
+            "RR",
+            "RS",
+            "SC",
+            "SE",
+            "SP",
+            "TO"
+          ],
+          "cents": null,
+          "dataset_date": null,
+          "sinvastatina_search": false,
+          "sinvastatina_sp": {
+            "sinvastatina10mg": 17,
+            "sinvastatina20mg": 17,
+            "sinvastatina40mg": 28
+          }
+        }
+      }
+    },
     {
       "run_id": "51815216034",
       "checked_at": "2026-12-25T16:33:59.053451+00:00",
@@ -3856,97 +3951,6 @@
             "sinvastatina20mg": 17,
             "sinvastatina40mg": 28
           }
-        }
-      }
-    },
-    {
-      "run_id": "48793261421",
-      "checked_at": "2026-12-11T13:34:15.569823+00:00",
-      "state": "pendencias",
-      "tests": "success",
-      "fp": {
-        "state": "falha",
-        "checked_at": "2026-12-11T13:34:13.023561+00:00",
-        "message": "Chave item/unidade/UF duplicada no anexo"
-      },
-      "checks": {
-        "pbm_import": {
-          "state": "sem_dados_aprovados",
-          "message": "Nenhum cadastro revisado para importar; nao comprova atualizacao comercial"
-        },
-        "health": {
-          "state": "disponivel",
-          "http": 200
-        },
-        "programas": {
-          "state": "disponivel",
-          "http": 200,
-          "total": 77
-        },
-        "medicamentos_pbm": {
-          "state": "disponivel",
-          "http": 200,
-          "total": 63
-        },
-        "cadastros": {
-          "state": "disponivel",
-          "http": 200,
-          "total": 14
-        },
-        "catalogo_geral": {
-          "state": "disponivel",
-          "http": 200,
-          "total": 28106
-        },
-        "fp_ean": {
-          "state": "disponivel",
-          "http": 200,
-          "total": 84
-        },
-        "monitor": {
-          "state": "disponivel",
-          "http": 200,
-          "total": 19
-        },
-        "fp_api": {
-          "state": "nao_confirmado",
-          "coverage_verified": false,
-          "verified_ufs": 0,
-          "verified_records": 0,
-          "expected_records": null,
-          "missing_ufs": [
-            "AC",
-            "AL",
-            "AM",
-            "AP",
-            "BA",
-            "CE",
-            "DF",
-            "ES",
-            "GO",
-            "MA",
-            "MG",
-            "MS",
-            "MT",
-            "PA",
-            "PB",
-            "PE",
-            "PI",
-            "PR",
-            "RJ",
-            "RN",
-            "RO",
-            "RR",
-            "RS",
-            "SC",
-            "SE",
-            "SP",
-            "TO"
-          ],
-          "cents": null,
-          "dataset_date": null,
-          "sinvastatina_search": false,
-          "sinvastatina_sp": {}
         }
       }
     }
